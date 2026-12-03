@@ -1,5 +1,6 @@
 import { ACC_TRACKS, ACC_CARS } from "../../utils/accParser";
 
+export const LNR_DEFAULT_SERIES_ID = "lnr-acc-s18";
 export const LNR_DEFAULT_SHEET_ID = "1s9m3yWd-zBLKf4An5rAJ7sxHy9ouU4y8OZjnN9pXoEs";
 export const LNR_CALENDAR_GID = "2119190192";
 
@@ -61,17 +62,23 @@ export function sydneyToUtcIso(dateStr: string): string {
 
 /**
  * Resolves the primary ACC carKey and carName based on the official LNR series name.
+ * Checks specific car makes/models before generic class keywords.
  */
 export function resolveCarFromSeries(seriesName: string): { carKey: string; carName: string } {
   const lower = (seriesName || "").toLowerCase();
   if (lower.includes("ginetta")) return { carKey: "ginetta_g55_gt4", carName: "Ginetta G55 GT4" };
-  if (lower.includes("mustang")) return { carKey: "ford_mustang_gt3", carName: "Ford Mustang GT3" };
-  if (lower.includes("bull") || lower.includes("lamborghini")) return { carKey: "lamborghini_huracan_gt3_evo2", carName: "Lamborghini Huracan GT3 EVO2" };
+  if (lower.includes("aston") && lower.includes("gt4")) return { carKey: "amr_v8_vantage_gt4", carName: "Aston Martin Vantage GT4" };
+  if (lower.includes("alpine")) return { carKey: "alpine_a110_gt4", carName: "Alpine A110 GT4" };
   if (lower.includes("camaro")) return { carKey: "chevrolet_camaro_gt4r", carName: "Chevrolet Camaro GT4.R" };
-  if (lower.includes("porsche")) return { carKey: "porsche_992_gt3_r", carName: "Porsche 992 GT3 R" };
-  if (lower.includes("m2") || lower.includes("bmw")) return { carKey: "bmw_m4_gt3", carName: "BMW M4 GT3" };
+  if (lower.includes("mustang")) return { carKey: "ford_mustang_gt3", carName: "Ford Mustang GT3 (2024)" };
+  if (lower.includes("bull") || lower.includes("lamborghini")) return { carKey: "lamborghini_huracan_gt3_evo2", carName: "Lamborghini Huracan GT3 Evo 2" };
+  if (lower.includes("porsche") && lower.includes("cup")) return { carKey: "porsche_992_gt3_cup", carName: "Porsche 911 GT3 Cup (992)" };
+  if (lower.includes("porsche")) return { carKey: "porsche_992_gt3_r", carName: "Porsche 911 GT3 R (992)" };
+  if (lower.includes("m2")) return { carKey: "bmw_m2_cs_racing", carName: "BMW M2 CS Racing (TCX)" };
+  if (lower.includes("bmw")) return { carKey: "bmw_m4_gt3", carName: "BMW M4 GT3" };
+  if (lower.includes("aston")) return { carKey: "amr_v8_vantage_gt3", carName: "Aston Martin Vantage V8 GT3" };
   if (lower.includes("gt2")) return { carKey: "all_gt2", carName: "GT2 Class" };
-  if (lower.includes("gt4") || lower.includes("alpine")) return { carKey: "alpine_a110_gt4", carName: "Alpine A110 GT4" };
+  if (lower.includes("gt4")) return { carKey: "all_gt4", carName: "GT4 Class" };
   if (lower.includes("gt3") || lower.includes("triple crown")) return { carKey: "all_gt3", carName: "GT3 Class" };
   return { carKey: "all_gt3", carName: "GT3 Class" };
 }

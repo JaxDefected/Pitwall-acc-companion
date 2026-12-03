@@ -18,7 +18,7 @@ type SortField = "rank" | "name" | "pace" | "consistency" | "points" | "wins" | 
 
 export default function StatsPage() {
   const { user, login } = useAuth();
-  const { allMockDrivers } = useDriverProfile();
+  const { allDrivers, loading } = useDriverProfile();
 
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("all");
@@ -35,7 +35,7 @@ export default function StatsPage() {
   };
 
   const processedDrivers = useMemo(() => {
-    return allMockDrivers
+    return allDrivers
       .filter((d) => {
         if (search.trim() && !d.name.toLowerCase().includes(search.toLowerCase())) return false;
         if (classFilter !== "all" && d.class !== classFilter) return false;
@@ -60,7 +60,7 @@ export default function StatsPage() {
         }
         return sortAsc ? diff : -diff;
       });
-  }, [allMockDrivers, search, classFilter, sortField, sortAsc]);
+  }, [allDrivers, search, classFilter, sortField, sortAsc]);
 
   const getTierColor = (tier: PaceTier) => {
     switch (tier) {
@@ -131,9 +131,10 @@ export default function StatsPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left font-mono text-xs">
+      {processedDrivers.length > 0 ? (
+        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left font-mono text-xs">
             <thead className="bg-zinc-950 text-zinc-400 uppercase text-[10px] tracking-wider border-b border-zinc-800">
               <tr>
                 <th
@@ -261,10 +262,29 @@ export default function StatsPage() {
                   </tr>
                 );
               })}
-            </tbody>
-          </table>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-10 text-center space-y-2.5">
+          <BarChart2 className="w-8 h-8 text-zinc-600 mx-auto" />
+          <h3 className="text-sm font-mono font-bold text-white uppercase tracking-wider">
+            {loading ? "Loading Driver Telemetry..." : "Driver Stats & Pace Awaiting Results Sheet"}
+          </h3>
+          <p className="text-xs text-zinc-400 font-mono max-w-lg mx-auto leading-relaxed">
+            The active LNR Google Calendar only supplies race dates, tracks, and series. Once an ACC driver results or pace spreadsheet is connected, verified competitor stats and lap telemetry will appear here.
+          </p>
+          <div className="pt-2">
+            <Link
+              to="/series"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-zinc-950 hover:bg-zinc-850 border border-zinc-800 rounded-lg text-xs font-mono font-bold text-red-400 transition-colors"
+            >
+              View Live ACC Race Schedule <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

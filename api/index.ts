@@ -4,6 +4,13 @@ import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import { buildSystemInstruction } from "../src/services/chatService.js";
 import { syncLeagueCalendar } from "./sync-league.js";
+import { LNR_CALENDAR_GID, LNR_DEFAULT_SERIES_ID, LNR_DEFAULT_SHEET_ID } from "../src/services/sync/mapping.js";
+import {
+  fetchLnrCalendarRows,
+  buildLnrRounds,
+  buildLnrHomeSnapshot,
+  LNR_RAW_ACC_EVENTS,
+} from "../src/services/sync/lnrCalendar.js";
 
 dotenv.config();
 
@@ -891,6 +898,25 @@ Engineer, please analyze this data and give me your setup adjustments.
     } catch (err: any) {
       console.error("AI Race Engineer Adjustment Error:", err);
       res.status(500).json({ error: err.message || "An unexpected error occurred during diagnosis." });
+    }
+  });
+
+  // Live LNR Google Sheets ACC Calendar Feed (read-only, ACC filtered)
+  app.get("/api/lnr-calendar", async (req, res) => {
+    try {
+      const sheetId = (req.query.sheetId as string) || process.env.SHEET_ID_LNR_ACC || LNR_DEFAULT_SHEET_ID;
+      const seriesId = (req.query.seriesId as string) || LNR_DEFAULT_SERIES_ID;
+      const rows = await fetchLnrCalendarRows(sheetId, LNR_CALENDAR_GID);
+      const source = rows.length > 0 ? "google-sheets" : "fallback";
+      const rounds = buildLnrRounds(rows.length > 0 ? rows : LNR_RAW_ACC_EVENTS, Date.now());
+      const snapshot = buildLnrHomeSnapshot({ rounds, seriesId });
+      res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+      res.json({ source, rounds, snapshot });
+    } catch (err: any) {
+      console.error("LNR Calendar Fetch Error:", err);
+      const rounds = buildLnrRounds(LNR_RAW_ACC_EVENTS, Date.now());
+      const snapshot = buildLnrHomeSnapshot({ rounds });
+      res.json({ source: "fallback", rounds, snapshot, error: err?.message });
     }
   });
 

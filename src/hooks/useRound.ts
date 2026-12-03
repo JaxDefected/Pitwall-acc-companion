@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
-import { doc, getDoc } from "firebase/firestore";
-import { db, isCloudEnabled } from "../firebase";
 import { RoundSummary } from "./useSeries";
-import { ACC_TRACKS, ACC_CARS } from "../utils/accParser";
+import { fetchLiveLnrFeed, getDefaultLnrRounds } from "../services/sync/lnrCalendar";
+import { LNR_DEFAULT_SERIES_ID } from "../services/sync/mapping";
 
-export function useRound(seriesId: string = "lnr-acc-s18", roundId: string = "r05") {
-  const [round, setRound] = useState<RoundSummary | null>(null);
+export function useRound(seriesId: string = LNR_DEFAULT_SERIES_ID, roundId: string = "r01") {
+  const [round, setRound] = useState<RoundSummary | null>(() => {
+    const rounds = getDefaultLnrRounds(Date.now());
+    return rounds.find((r) => r.id === roundId) || rounds.find((r) => r.status === "upcoming") || rounds[0] || null;
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,39 +17,17 @@ export function useRound(seriesId: string = "lnr-acc-s18", roundId: string = "r0
     async function loadRound() {
       setLoading(true);
       try {
-        if (isCloudEnabled && db) {
-          const snap = await getDoc(doc(db, "series", seriesId, "rounds", roundId));
-          if (!cancelled && snap.exists()) {
-            setRound(snap.data() as RoundSummary);
-            setLoading(false);
-            return;
-          }
-        }
-
-        // Fallback round data
-        const roundNum = parseInt(roundId.replace("r", ""), 10) || 5;
-        const trackKey = roundNum === 1 ? "monza" : roundNum === 2 ? "spa" : roundNum === 3 ? "mount_panorama" : roundNum === 4 ? "silverstone" : "kyalami";
-
-        if (!cancelled) {
-          setRound({
-            id: roundId,
-            roundNumber: roundNum,
-            trackKey,
-            trackName: ACC_TRACKS[trackKey] || trackKey,
-            carKey: "all_gt3",
-            carName: "GT3 Class",
-            startAt: "2026-11-26T09:00:00Z",
-            sessions: {
-              practiceAt: "2026-11-26T09:00:00Z",
-              qualifyingAt: "2026-11-26T09:45:00Z",
-              raceAt: "2026-11-26T10:05:00Z",
-            },
-            status: roundNum < 5 ? "completed" : roundNum === 5 ? "upcoming" : "upcoming",
-            notes: "Standard 60-minute endurance with 1 mandatory pit stop for tyres & fuel.",
-          });
+        const feed = await fetchLiveLnrFeed(seriesId);
+        if (!cancelled && feed.rounds.length > 0) {
+          const matched =
+            feed.rounds.find((r) => r.id === roundId) ||
+            feed.rounds.find((r) => r.status === "live" || r.status === "upcoming") ||
+            feed.rounds[feed.rounds.length - 1] ||
+            null;
+          setRound(matched);
         }
       } catch (err: any) {
-        if (!cancelled) setError(err.message);
+        if (!cancelled) setError(err?.message || "Failed to load round details");
       } finally {
         if (!cancelled) setLoading(false);
       }

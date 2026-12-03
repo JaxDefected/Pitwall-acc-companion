@@ -25,7 +25,7 @@ import { dbCheckUsernameAvailable, dbCreateClaim, dbUpdateClaimStatus } from "..
 export default function MyProfilePage() {
   const { user, profile, loading, login, logout, saveProfileData } = useAuth();
   const { showToast } = useSetups();
-  const { allMockDrivers } = useDriverProfile();
+  const { allDrivers } = useDriverProfile();
 
   const [username, setUsername] = useState(profile?.username || "");
   const [bio, setBio] = useState(profile?.bio || "");
@@ -92,7 +92,7 @@ export default function MyProfilePage() {
       return;
     }
 
-    const targetDriver = allMockDrivers.find((d) => d.id === targetId);
+    const targetDriver = allDrivers.find((d) => d.id === targetId);
     const driverName = targetDriver ? targetDriver.name : targetId;
 
     setIsClaiming(true);
@@ -172,7 +172,7 @@ export default function MyProfilePage() {
   // Section 6.3: Suggested match if onboarding username matches a driver name (case-insensitive)
   const cleanUsername = (username || profile?.username || user?.displayName || "").toLowerCase().trim();
   const suggestedDriver = cleanUsername
-    ? allMockDrivers.find(
+    ? allDrivers.find(
         (d) =>
           d.name.toLowerCase().trim() === cleanUsername ||
           d.id.toLowerCase().trim() === cleanUsername ||
@@ -181,14 +181,14 @@ export default function MyProfilePage() {
     : null;
 
   // Filter roster for claiming
-  const matchingDrivers = allMockDrivers.filter(
+  const matchingDrivers = allDrivers.filter(
     (d) =>
       !claimSearch.trim() ||
       d.name.toLowerCase().includes(claimSearch.toLowerCase()) ||
       d.id.toLowerCase().includes(claimSearch.toLowerCase())
   );
 
-  const claimedDriver = allMockDrivers.find((d) => d.id === profile?.claimedDriverId);
+  const claimedDriver = allDrivers.find((d) => d.id === profile?.claimedDriverId);
 
   // Group cars by category
   const groups: Record<string, Array<[string, string]>> = {
@@ -353,44 +353,52 @@ export default function MyProfilePage() {
               </div>
             )}
 
-            <p className="text-zinc-400 text-xs">
-              Search the championship roster to claim your competitor profile:
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-2.5 w-4 h-4 text-zinc-500" />
-                <input
-                  type="text"
-                  placeholder="Filter roster by gamertag..."
-                  value={claimSearch}
-                  onChange={(e) => setClaimSearch(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-red-500"
-                />
+            {allDrivers.length === 0 ? (
+              <div className="p-4 bg-zinc-950/60 border border-zinc-800 rounded-xl text-zinc-400 text-[11px] leading-relaxed">
+                No synced championship drivers are in the roster yet. Once race results are linked from Google Sheets, your LNR driver profile will appear here to claim.
               </div>
+            ) : (
+              <>
+                <p className="text-zinc-400 text-xs">
+                  Search the championship roster to claim your competitor profile:
+                </p>
 
-              <select
-                value={selectedDriverId}
-                onChange={(e) => setSelectedDriverId(e.target.value)}
-                className="bg-zinc-950 border border-zinc-800 text-xs font-mono text-white rounded-lg px-3 py-2 outline-none cursor-pointer"
-              >
-                <option value="">Select your driver profile...</option>
-                {matchingDrivers.map((d) => (
-                  <option key={d.id} value={d.id} className="bg-zinc-950">
-                    @{d.name} ({d.class.toUpperCase()})
-                  </option>
-                ))}
-              </select>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-2.5 w-4 h-4 text-zinc-500" />
+                    <input
+                      type="text"
+                      placeholder="Filter roster by gamertag..."
+                      value={claimSearch}
+                      onChange={(e) => setClaimSearch(e.target.value)}
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-red-500"
+                    />
+                  </div>
 
-              <button
-                type="button"
-                onClick={() => handleClaimSubmit()}
-                disabled={!selectedDriverId || isClaiming}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg font-bold transition-all shadow-md cursor-pointer shrink-0"
-              >
-                {isClaiming ? "Claiming..." : "Claim Profile"}
-              </button>
-            </div>
+                  <select
+                    value={selectedDriverId}
+                    onChange={(e) => setSelectedDriverId(e.target.value)}
+                    className="bg-zinc-950 border border-zinc-800 text-xs font-mono text-white rounded-lg px-3 py-2 outline-none cursor-pointer"
+                  >
+                    <option value="">Select your driver profile...</option>
+                    {matchingDrivers.map((d) => (
+                      <option key={d.id} value={d.id} className="bg-zinc-950">
+                        @{d.name} ({d.class.toUpperCase()})
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => handleClaimSubmit()}
+                    disabled={!selectedDriverId || isClaiming}
+                    className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg font-bold transition-all shadow-md cursor-pointer shrink-0"
+                  >
+                    {isClaiming ? "Claiming..." : "Claim Profile"}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -404,13 +412,13 @@ export default function MyProfilePage() {
         <div className="space-y-4">
           <div>
             <label className="text-zinc-400 block mb-1">Sim Racing Gamertag / Username</label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white font-mono text-xs focus:border-red-500 outline-none"
-              placeholder="e.g. ApexHunter"
-            />
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white font-mono text-xs focus:border-red-500 outline-none"
+                placeholder="e.g. LNR_Driver"
+              />
           </div>
 
           <div>

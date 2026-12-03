@@ -84,11 +84,16 @@ export default function RoundDetailPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-0.5 bg-red-600 text-white rounded text-[10px] font-mono font-bold uppercase tracking-wider">
-              Round {round?.roundNumber || normalizedRoundId.replace("r", "")} of 10
+              {round?.isSpecialEvent ? "Special Event" : `Round ${round?.roundNumber || normalizedRoundId.replace("r", "")}`}
             </span>
-            <span className="text-xs font-mono text-zinc-400">
-              Late Night Racing ACC Series · Season 18
+            <span className="text-xs font-mono text-zinc-300 font-bold">
+              {round?.seriesName || "Late Night Racing ACC Series"}
             </span>
+            {round?.format && (
+              <span className="px-2 py-0.5 bg-zinc-950 border border-zinc-800 text-zinc-300 rounded text-[10px] font-mono">
+                {round.format}
+              </span>
+            )}
           </div>
 
           {round?.status && (
@@ -355,9 +360,12 @@ export default function RoundDetailPage() {
             </p>
           </div>
         ) : (
-          <div className="p-8 text-center text-zinc-400 bg-zinc-950/60 rounded-xl border border-zinc-800/80">
-            <p className="text-xs font-mono">
-              Classification data ready for Google Sheets Results sync.
+          <div className="p-8 text-center text-zinc-400 bg-zinc-950/60 rounded-xl border border-zinc-800/80 space-y-1.5">
+            <p className="text-xs font-mono font-bold text-zinc-300">
+              Awaiting Official Race Classification
+            </p>
+            <p className="text-[11px] font-mono text-zinc-500">
+              No driver classification sheet has been linked for this completed event yet.
             </p>
           </div>
         )}

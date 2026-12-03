@@ -1,143 +1,42 @@
 import { useState, useEffect } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db, isCloudEnabled } from "../firebase";
+import {
+  buildLnrHomeSnapshot,
+  fetchLiveLnrFeed,
+  getDefaultLnrRounds,
+  LnrHomeSnapshot,
+} from "../services/sync/lnrCalendar";
+import { LNR_DEFAULT_SERIES_ID } from "../services/sync/mapping";
 
-export interface HomeSnapshot {
-  seriesId: string;
-  seasonLabel: string;
-  nextRound: {
-    roundNumber: number;
-    roundId: string;
-    trackKey: string;
-    trackName: string;
-    carName: string;
-    startAt: string;
-    sessions: {
-      practiceAt: string;
-      qualifyingAt: string;
-      raceAt: string;
-      race2At?: string;
-    };
-    status: "upcoming" | "live" | "completed";
-  } | null;
-  roundTimeline: Array<{
-    roundNumber: number;
-    roundId: string;
-    trackKey: string;
-    circuitName: string;
-    status: "upcoming" | "next" | "completed" | "live";
-  }>;
-  upcomingRaces: Array<{
-    roundNumber: number;
-    roundId: string;
-    trackKey: string;
-    trackName: string;
-    dateFormatted: string;
-    car: string;
-  }>;
-  recentResults: {
-    roundNumber: number;
-    roundId: string;
-    trackName: string;
-    podium: Array<{ pos: number; name: string; car: string; gap: string }>;
-    fastestLap?: { name: string; lapTime: string };
-  } | null;
-  standingsTop: Record<
-    string,
-    Array<{
-      pos: number;
-      name: string;
-      points: number;
-      wins: number;
-      podiums: number;
-      car: string;
-    }>
-  >;
-  updatedAt: string;
+export type HomeSnapshot = LnrHomeSnapshot;
+
+const CACHE_KEY = "pitwall_home_snapshot_v2";
+
+function getInitialSnapshot(): HomeSnapshot {
+  return buildLnrHomeSnapshot({
+    rounds: getDefaultLnrRounds(Date.now()),
+    seriesId: LNR_DEFAULT_SERIES_ID,
+    seasonLabel: "LNR ACC Championship",
+  });
 }
 
-const DEFAULT_SNAPSHOT: HomeSnapshot = {
-  seriesId: "lnr-acc-s18",
-  seasonLabel: "Season 18",
-  nextRound: {
-    roundNumber: 5,
-    roundId: "r05",
-    trackKey: "kyalami",
-    trackName: "Kyalami Grand Prix Circuit",
-    carName: "GT3 Class & Ginetta G55 GT4",
-    startAt: "2026-11-26T09:00:00Z", // 20:00 AEDT
-    sessions: {
-      practiceAt: "2026-11-26T09:00:00Z",
-      qualifyingAt: "2026-11-26T09:45:00Z",
-      raceAt: "2026-11-26T10:05:00Z",
-    },
-    status: "upcoming",
-  },
-  roundTimeline: [
-    { roundNumber: 1, roundId: "r01", trackKey: "monza", circuitName: "Monza", status: "completed" },
-    { roundNumber: 2, roundId: "r02", trackKey: "spa", circuitName: "Spa-Francorchamps", status: "completed" },
-    { roundNumber: 3, roundId: "r03", trackKey: "mount_panorama", circuitName: "Mount Panorama", status: "completed" },
-    { roundNumber: 4, roundId: "r04", trackKey: "silverstone", circuitName: "Silverstone", status: "completed" },
-    { roundNumber: 5, roundId: "r05", trackKey: "kyalami", circuitName: "Kyalami", status: "next" },
-    { roundNumber: 6, roundId: "r06", trackKey: "nurburgring", circuitName: "Nürburgring GP", status: "upcoming" },
-    { roundNumber: 7, roundId: "r07", trackKey: "barcelona", circuitName: "Barcelona", status: "upcoming" },
-    { roundNumber: 8, roundId: "r08", trackKey: "suzuka", circuitName: "Suzuka", status: "upcoming" },
-    { roundNumber: 9, roundId: "r09", trackKey: "watkins_glen", circuitName: "Watkins Glen", status: "upcoming" },
-    { roundNumber: 10, roundId: "r10", trackKey: "mount_panorama", circuitName: "Mount Panorama", status: "upcoming" },
-  ],
-  upcomingRaces: [
-    { roundNumber: 6, roundId: "r06", trackKey: "nurburgring", trackName: "Nürburgring GP", dateFormatted: "Dec 03", car: "GT3 Class" },
-    { roundNumber: 7, roundId: "r07", trackKey: "barcelona", trackName: "Barcelona-Catalunya", dateFormatted: "Dec 10", car: "GT3 Class" },
-    { roundNumber: 8, roundId: "r08", trackKey: "suzuka", trackName: "Suzuka", dateFormatted: "Dec 17", car: "GT3 Class" },
-  ],
-  recentResults: {
-    roundNumber: 4,
-    roundId: "r04",
-    trackName: "Silverstone",
-    podium: [
-      { pos: 1, name: "ApexHunter", car: "Ferrari 296 GT3", gap: "Winner (28 Laps)" },
-      { pos: 2, name: "TurboTadpole", car: "BMW M4 GT3", gap: "+1.842s" },
-      { pos: 3, name: "VeloceKev", car: "Porsche 992 GT3 R", gap: "+4.120s" },
-    ],
-    fastestLap: { name: "ApexHunter", lapTime: "1:58.204" },
-  },
-  standingsTop: {
-    pro: [
-      { pos: 1, name: "ApexHunter", points: 148, wins: 3, podiums: 4, car: "Ferrari 296 GT3" },
-      { pos: 2, name: "TurboTadpole", points: 135, wins: 1, podiums: 4, car: "BMW M4 GT3" },
-      { pos: 3, name: "VeloceKev", points: 120, wins: 1, podiums: 3, car: "Porsche 992 GT3 R" },
-      { pos: 4, name: "OzSimRacer", points: 104, wins: 0, podiums: 2, car: "Aston Martin Vantage V8" },
-      { pos: 5, name: "TrackPhantom", points: 92, wins: 0, podiums: 1, car: "McLaren 720S GT3 Evo" },
-    ],
-    proam: [
-      { pos: 1, name: "ShadowShift", points: 130, wins: 2, podiums: 4, car: "BMW M4 GT3" },
-      { pos: 2, name: "RedlineRacer", points: 118, wins: 1, podiums: 3, car: "Audi R8 LMS Evo II" },
-      { pos: 3, name: "DownforceDan", points: 105, wins: 1, podiums: 2, car: "Mercedes-AMG GT3 Evo" },
-      { pos: 4, name: "ApexSeeker", points: 96, wins: 0, podiums: 2, car: "Ferrari 296 GT3" },
-      { pos: 5, name: "KurbRider", points: 88, wins: 0, podiums: 1, car: "Porsche 992 GT3 R" },
-    ],
-    am: [
-      { pos: 1, name: "RookieSpeed", points: 112, wins: 2, podiums: 3, car: "Aston Martin Vantage V8" },
-      { pos: 2, name: "LateBraker99", points: 101, wins: 1, podiums: 3, car: "Ferrari 296 GT3" },
-      { pos: 3, name: "PaddockGhost", points: 90, wins: 1, podiums: 2, car: "BMW M4 GT3" },
-      { pos: 4, name: "ChicaneMaster", points: 79, wins: 0, podiums: 1, car: "McLaren 720S GT3" },
-      { pos: 5, name: "ApexNovice", points: 71, wins: 0, podiums: 0, car: "Mercedes-AMG GT3" },
-    ],
-  },
-  updatedAt: new Date().toISOString(),
-};
-
-const CACHE_KEY = "pitwall_home_snapshot_v1";
-
-export function useHomeSnapshot(seriesId: string = "lnr-acc-s18") {
+export function useHomeSnapshot(seriesId: string = LNR_DEFAULT_SERIES_ID) {
   const [snapshot, setSnapshot] = useState<HomeSnapshot>(() => {
     if (typeof window !== "undefined") {
       try {
         const cached = localStorage.getItem(`${CACHE_KEY}_${seriesId}`);
-        if (cached) return JSON.parse(cached);
-      } catch {}
+        if (cached) {
+          const parsed = JSON.parse(cached) as HomeSnapshot;
+          if (parsed?.nextRound?.seriesName) {
+            return parsed;
+          }
+        }
+      } catch {
+        // Ignore corrupted cache
+      }
     }
-    return DEFAULT_SNAPSHOT;
+    return getInitialSnapshot();
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,20 +45,59 @@ export function useHomeSnapshot(seriesId: string = "lnr-acc-s18") {
     let cancelled = false;
 
     async function loadSnapshot() {
-      if (!isCloudEnabled || !db) return;
       setLoading(true);
       try {
-        const docRef = doc(db, "home", seriesId);
-        const snap = await getDoc(docRef);
-        if (!cancelled && snap.exists()) {
-          const data = snap.data() as HomeSnapshot;
-          setSnapshot(data);
+        // 1. Fetch live Google Sheet calendar (strictly Game == 'ACC')
+        const feed = await fetchLiveLnrFeed(seriesId);
+        let mergedSnapshot = feed.snapshot;
+
+        // 2. Optionally enrich standings/results from Firestore if synced from real sheets
+        if (isCloudEnabled && db) {
           try {
-            localStorage.setItem(`${CACHE_KEY}_${seriesId}`, JSON.stringify(data));
-          } catch {}
+            const snap = await getDoc(doc(db, "home", seriesId));
+            if (snap.exists()) {
+              const cloudData = snap.data() as Partial<HomeSnapshot>;
+              const hasRealStandings =
+                cloudData.standingsTop &&
+                ((cloudData.standingsTop.pro?.length || 0) > 0 ||
+                  (cloudData.standingsTop.proam?.length || 0) > 0 ||
+                  (cloudData.standingsTop.am?.length || 0) > 0);
+
+              const firstPro = cloudData.standingsTop?.pro?.[0]?.name;
+              const isStalePlaceholder = firstPro === "ApexHunter" || cloudData.seasonLabel === "Season 18";
+
+              if (!isStalePlaceholder && hasRealStandings && cloudData.standingsTop) {
+                mergedSnapshot = {
+                  ...mergedSnapshot,
+                  standingsTop: cloudData.standingsTop,
+                };
+              }
+              if (
+                !isStalePlaceholder &&
+                cloudData.recentResults?.podium &&
+                cloudData.recentResults.podium.length > 0
+              ) {
+                mergedSnapshot = {
+                  ...mergedSnapshot,
+                  recentResults: cloudData.recentResults,
+                };
+              }
+            }
+          } catch (cloudErr: any) {
+            console.warn("Firestore home enrich warning:", cloudErr?.message);
+          }
+        }
+
+        if (!cancelled) {
+          setSnapshot(mergedSnapshot);
+          try {
+            localStorage.setItem(`${CACHE_KEY}_${seriesId}`, JSON.stringify(mergedSnapshot));
+          } catch {
+            // Ignore storage quota errors
+          }
         }
       } catch (err: any) {
-        if (!cancelled) setError(err.message);
+        if (!cancelled) setError(err?.message || "Failed to load schedule");
       } finally {
         if (!cancelled) setLoading(false);
       }

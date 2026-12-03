@@ -24,10 +24,10 @@ import { useSetups } from "../context/SetupContext";
 export default function DriverProfilePage() {
   const { driverId } = useParams<{ driverId: string }>();
   const { user, login } = useAuth();
-  const { profile, loading, allMockDrivers } = useDriverProfile(driverId);
+  const { profile, loading, allDrivers } = useDriverProfile(driverId);
   const { setupsList } = useSetups();
 
-  const [rivalId, setRivalId] = useState<string>("turbotadpole");
+  const [rivalId, setRivalId] = useState<string>("");
 
   // Sign-in gate as specified in Section 2.1 & 6.2
   if (!user) {
@@ -52,7 +52,7 @@ export default function DriverProfilePage() {
     );
   }
 
-  if (loading || !profile) {
+  if (loading) {
     return (
       <div className="p-16 text-center text-zinc-400 font-mono text-xs">
         Loading driver telemetry...
@@ -60,7 +60,32 @@ export default function DriverProfilePage() {
     );
   }
 
-  const rivalDriver = allMockDrivers.find((d) => d.id === rivalId) || allMockDrivers[1];
+  if (!profile) {
+    return (
+      <div className="max-w-xl mx-auto p-6 my-16 bg-zinc-900 border border-zinc-800 rounded-2xl text-center space-y-4 font-sans">
+        <div className="p-3 bg-zinc-800 text-zinc-400 rounded-full w-fit mx-auto">
+          <User className="w-8 h-8" />
+        </div>
+        <h2 className="text-lg font-bold text-white font-mono uppercase tracking-wide">
+          Driver Telemetry Not Found
+        </h2>
+        <p className="text-xs text-zinc-400 leading-relaxed font-mono">
+          No synced race telemetry exists for this driver ID yet. Driver profiles populate automatically once an official ACC race results sheet is synced.
+        </p>
+        <Link
+          to="/stats"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to Leaderboard
+        </Link>
+      </div>
+    );
+  }
+
+  const rivalCandidates = allDrivers.filter((d) => d.id !== profile.id);
+  const rivalDriver =
+    rivalCandidates.find((d) => d.id === rivalId) || rivalCandidates[0] || null;
 
   // Authored tunes by this driver
   const driverTunes = setupsList.filter(
@@ -243,61 +268,68 @@ export default function DriverProfilePage() {
               Head-to-Head Comparison
             </h3>
 
-            {/* Select Rival */}
-            <select
-              value={rivalId}
-              onChange={(e) => setRivalId(e.target.value)}
-              className="bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-white rounded px-2 py-1 outline-none cursor-pointer"
-            >
-              {allMockDrivers
-                .filter((d) => d.id !== profile.id)
-                .map((d) => (
+            {rivalCandidates.length > 0 && (
+              <select
+                value={rivalDriver?.id || ""}
+                onChange={(e) => setRivalId(e.target.value)}
+                className="bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-white rounded px-2 py-1 outline-none cursor-pointer"
+              >
+                {rivalCandidates.map((d) => (
                   <option key={d.id} value={d.id} className="bg-zinc-950">
                     vs @{d.name}
                   </option>
                 ))}
-            </select>
+              </select>
+            )}
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs p-3 bg-zinc-950 rounded-xl border border-zinc-800">
-            <div>
-              <span className="text-[10px] text-zinc-500 block truncate">@{profile.name}</span>
-              <span className="text-sm font-bold text-red-500">{profile.seasonRecord.points} pts</span>
-            </div>
-            <div className="flex items-center justify-center font-black text-zinc-600 text-xs">
-              POINTS
-            </div>
-            <div>
-              <span className="text-[10px] text-zinc-500 block truncate">@{rivalDriver.name}</span>
-              <span className="text-sm font-bold text-amber-400">{rivalDriver.seasonRecord.points} pts</span>
-            </div>
-          </div>
+          {rivalDriver ? (
+            <>
+              <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs p-3 bg-zinc-950 rounded-xl border border-zinc-800">
+                <div>
+                  <span className="text-[10px] text-zinc-500 block truncate">@{profile.name}</span>
+                  <span className="text-sm font-bold text-red-500">{profile.seasonRecord.points} pts</span>
+                </div>
+                <div className="flex items-center justify-center font-black text-zinc-600 text-xs">
+                  POINTS
+                </div>
+                <div>
+                  <span className="text-[10px] text-zinc-500 block truncate">@{rivalDriver.name}</span>
+                  <span className="text-sm font-bold text-amber-400">{rivalDriver.seasonRecord.points} pts</span>
+                </div>
+              </div>
 
-          <div className="space-y-2 font-mono text-xs">
-            <div className="flex justify-between p-2.5 bg-zinc-950 rounded-lg border border-zinc-800/60">
-              <span className="font-bold text-white">{profile.seasonRecord.wins}</span>
-              <span className="text-[10px] uppercase text-zinc-500 font-bold">Race Wins</span>
-              <span className="font-bold text-white">{rivalDriver.seasonRecord.wins}</span>
-            </div>
+              <div className="space-y-2 font-mono text-xs">
+                <div className="flex justify-between p-2.5 bg-zinc-950 rounded-lg border border-zinc-800/60">
+                  <span className="font-bold text-white">{profile.seasonRecord.wins}</span>
+                  <span className="text-[10px] uppercase text-zinc-500 font-bold">Race Wins</span>
+                  <span className="font-bold text-white">{rivalDriver.seasonRecord.wins}</span>
+                </div>
 
-            <div className="flex justify-between p-2.5 bg-zinc-950 rounded-lg border border-zinc-800/60">
-              <span className="font-bold text-white">{profile.seasonRecord.podiums}</span>
-              <span className="text-[10px] uppercase text-zinc-500 font-bold">Podiums</span>
-              <span className="font-bold text-white">{rivalDriver.seasonRecord.podiums}</span>
-            </div>
+                <div className="flex justify-between p-2.5 bg-zinc-950 rounded-lg border border-zinc-800/60">
+                  <span className="font-bold text-white">{profile.seasonRecord.podiums}</span>
+                  <span className="text-[10px] uppercase text-zinc-500 font-bold">Podiums</span>
+                  <span className="font-bold text-white">{rivalDriver.seasonRecord.podiums}</span>
+                </div>
 
-            <div className="flex justify-between p-2.5 bg-zinc-950 rounded-lg border border-zinc-800/60">
-              <span className="font-bold text-white">{profile.overallPace.percentage}%</span>
-              <span className="text-[10px] uppercase text-zinc-500 font-bold">Pace Index</span>
-              <span className="font-bold text-white">{rivalDriver.overallPace.percentage}%</span>
-            </div>
+                <div className="flex justify-between p-2.5 bg-zinc-950 rounded-lg border border-zinc-800/60">
+                  <span className="font-bold text-white">{profile.overallPace.percentage}%</span>
+                  <span className="text-[10px] uppercase text-zinc-500 font-bold">Pace Index</span>
+                  <span className="font-bold text-white">{rivalDriver.overallPace.percentage}%</span>
+                </div>
 
-            <div className="flex justify-between p-2.5 bg-zinc-950 rounded-lg border border-zinc-800/60">
-              <span className="font-bold text-white">{profile.overallPace.consistency}%</span>
-              <span className="text-[10px] uppercase text-zinc-500 font-bold">Consistency</span>
-              <span className="font-bold text-white">{rivalDriver.overallPace.consistency}%</span>
+                <div className="flex justify-between p-2.5 bg-zinc-950 rounded-lg border border-zinc-800/60">
+                  <span className="font-bold text-white">{profile.overallPace.consistency}%</span>
+                  <span className="text-[10px] uppercase text-zinc-500 font-bold">Consistency</span>
+                  <span className="font-bold text-white">{rivalDriver.overallPace.consistency}%</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="p-6 text-center text-xs font-mono text-zinc-500 bg-zinc-950/60 rounded-xl border border-zinc-800">
+              No additional championship drivers available to compare yet.
             </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -382,7 +414,7 @@ export default function DriverProfilePage() {
       <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
         <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-white flex items-center gap-2 pb-2 border-b border-zinc-800">
           <Trophy className="w-4 h-4 text-amber-400" />
-          Season 18 Race History
+          LNR Championship Race History
         </h3>
 
         <div className="overflow-x-auto">

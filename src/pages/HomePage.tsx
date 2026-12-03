@@ -94,7 +94,7 @@ export default function HomePage() {
               Late Night Racing
             </span>
             <span className="text-xs font-mono font-bold text-zinc-400">
-              {snapshot.seasonLabel} · Round {nextRound?.roundNumber || 5} of 10
+              {snapshot.seasonLabel} · {nextRound ? nextRound.seriesName : "ACC Official Schedule"}
             </span>
           </div>
 
@@ -135,7 +135,7 @@ export default function HomePage() {
             Championship Timeline
           </span>
           <span className="text-[10px] font-mono text-zinc-500">
-            Thursday 20:00 AEDT
+            Thursdays & Sundays · 21:00 Sydney (AEDT)
           </span>
         </div>
 
@@ -146,26 +146,26 @@ export default function HomePage() {
 
             return (
               <Link
-                key={r.roundNumber}
+                key={r.roundId}
                 to={`/series/round/${r.roundId}`}
-                className={`flex-shrink-0 px-3 py-2 rounded-lg border text-left transition-all min-w-[110px] ${
+                className={`flex-shrink-0 px-3 py-2 rounded-lg border text-left transition-all min-w-[125px] max-w-[160px] ${
                   isNext
                     ? "bg-red-950/40 border-red-500 shadow-md shadow-red-500/10 text-white"
                     : isCompleted
                     ? "bg-zinc-950/80 border-zinc-800 text-zinc-400 hover:border-zinc-700"
-                    : "bg-zinc-950/40 border-zinc-800/60 text-zinc-600"
+                    : "bg-zinc-950/40 border-zinc-800/60 text-zinc-500 hover:border-zinc-700"
                 }`}
               >
                 <div className="flex items-center justify-between text-[10px] font-mono font-bold">
-                  <span>R{r.roundNumber}</span>
+                  <span>{r.isSpecialEvent ? "EVENT" : `R${r.roundNumber}`}</span>
                   {isNext && <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />}
                   {isCompleted && <span className="text-emerald-500">✓</span>}
                 </div>
-                <div className="text-xs font-bold font-mono text-zinc-200 mt-0.5">
+                <div className="text-xs font-bold font-mono text-zinc-200 mt-0.5 truncate">
                   {r.circuitName}
                 </div>
                 <div className="text-[9px] font-mono text-zinc-500 truncate">
-                  {isCompleted ? "Completed" : isNext ? "NEXT RACE" : "Upcoming"}
+                  {isCompleted ? "Completed" : isNext ? "NEXT RACE" : r.seriesName}
                 </div>
               </Link>
             );
@@ -178,19 +178,28 @@ export default function HomePage() {
         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-7 shadow-2xl space-y-6 relative overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
             <div>
-              <div className="flex items-center gap-2 mb-1">
+              <div className="flex flex-wrap items-center gap-2 mb-1">
                 <span className="px-2 py-0.5 bg-red-500/10 border border-red-500/20 text-red-500 rounded text-[10px] font-mono font-bold uppercase tracking-wider">
-                  Round {nextRound.roundNumber} Hero
+                  {nextRound.status === "live"
+                    ? "Live Now"
+                    : nextRound.isSpecialEvent
+                    ? "Special Event"
+                    : `Next · Round ${nextRound.roundNumber}`}
                 </span>
                 <span className="text-xs font-mono text-zinc-400">
-                  {nextRound.trackName}
+                  {nextRound.seriesName}
                 </span>
+                {nextRound.format && (
+                  <span className="px-2 py-0.5 bg-zinc-950 border border-zinc-800 text-zinc-300 rounded text-[10px] font-mono font-bold">
+                    {nextRound.format}
+                  </span>
+                )}
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-white font-mono tracking-tight uppercase">
-                {nextRound.trackName} Endurance
+                {nextRound.trackName} — {nextRound.seriesName}
               </h2>
               <p className="text-xs text-zinc-400 font-mono mt-0.5">
-                Vehicles: {nextRound.carName}
+                Class / Car: {nextRound.carName}
               </p>
             </div>
 
@@ -298,6 +307,52 @@ export default function HomePage() {
         </div>
       )}
 
+      {/* Upcoming ACC Schedule Strip */}
+      {snapshot.upcomingRaces && snapshot.upcomingRaces.length > 0 && (
+        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-lg space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+            <div className="flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-red-500" />
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-white">
+                Upcoming LNR ACC Races
+              </h3>
+            </div>
+            <Link
+              to="/series"
+              className="text-[10px] font-mono text-red-500 hover:text-red-400 font-bold flex items-center gap-1"
+            >
+              Full Calendar <ChevronRight className="w-3 h-3" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {snapshot.upcomingRaces.slice(0, 4).map((race) => (
+              <Link
+                key={race.roundId}
+                to={`/series/round/${race.roundId}`}
+                className="p-3 bg-zinc-950/70 hover:bg-zinc-850 border border-zinc-800 hover:border-red-500/40 rounded-xl transition-all space-y-1.5"
+              >
+                <div className="flex items-center justify-between text-[10px] font-mono">
+                  <span className="font-bold text-red-400">{race.dateFormatted}</span>
+                  <span className="px-1.5 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-zinc-300">
+                    {race.format}
+                  </span>
+                </div>
+                <div className="text-xs font-bold text-white font-mono truncate">
+                  {race.trackName}
+                </div>
+                <div className="text-[10px] text-zinc-400 font-mono truncate">
+                  {race.seriesName}
+                </div>
+                <div className="text-[10px] text-zinc-500 font-mono truncate">
+                  {race.car}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* 4. Standings Snapshot & Recent Results Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Standings Snapshot (Col 7) */}
@@ -306,7 +361,7 @@ export default function HomePage() {
             <div className="flex items-center gap-2">
               <Trophy className="w-4 h-4 text-amber-400" />
               <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-white">
-                Season 18 Standings Snapshot
+                Championship Standings Snapshot
               </h3>
             </div>
             <Link
@@ -329,101 +384,130 @@ export default function HomePage() {
                     : "text-zinc-500 hover:text-zinc-300"
                 }`}
               >
-                {cls === "pro" ? "GT3 Pro" : cls === "proam" ? "GT3 Pro-Am" : "GT3 Am"}
+                {cls === "pro" ? "Pro" : cls === "proam" ? "Pro-Am" : "Am"}
               </button>
             ))}
           </div>
 
           {/* Standings Table */}
-          <div className="space-y-1.5">
-            {standingsList.map((row) => (
-              <div
-                key={row.pos}
-                className="flex items-center justify-between p-2.5 bg-zinc-950/60 border border-zinc-800/80 rounded-lg text-xs font-mono hover:bg-zinc-850 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`w-5 text-center font-black ${
-                      row.pos === 1
-                        ? "text-amber-400"
-                        : row.pos === 2
-                        ? "text-zinc-300"
-                        : row.pos === 3
-                        ? "text-amber-700"
-                        : "text-zinc-500"
-                    }`}
-                  >
-                    {row.pos}
-                  </span>
-                  <div>
-                    <span className="font-bold text-white block">@{row.name}</span>
-                    <span className="text-[10px] text-zinc-500">{row.car}</span>
+          {standingsList.length > 0 ? (
+            <div className="space-y-1.5">
+              {standingsList.map((row) => (
+                <div
+                  key={row.pos}
+                  className="flex items-center justify-between p-2.5 bg-zinc-950/60 border border-zinc-800/80 rounded-lg text-xs font-mono hover:bg-zinc-850 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`w-5 text-center font-black ${
+                        row.pos === 1
+                          ? "text-amber-400"
+                          : row.pos === 2
+                          ? "text-zinc-300"
+                          : row.pos === 3
+                          ? "text-amber-700"
+                          : "text-zinc-500"
+                      }`}
+                    >
+                      {row.pos}
+                    </span>
+                    <div>
+                      <span className="font-bold text-white block">@{row.name}</span>
+                      <span className="text-[10px] text-zinc-500">{row.car}</span>
+                    </div>
+                  </div>
+
+                  <div className="text-right">
+                    <span className="font-black text-white text-sm block">
+                      {row.points} pts
+                    </span>
+                    <span className="text-[9px] text-zinc-500">
+                      {row.wins}W · {row.podiums}P
+                    </span>
                   </div>
                 </div>
-
-                <div className="text-right">
-                  <span className="font-black text-white text-sm block">
-                    {row.points} pts
-                  </span>
-                  <span className="text-[9px] text-zinc-500">
-                    {row.wins}W · {row.podiums}P
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="p-6 text-center bg-zinc-950/60 border border-zinc-800/80 rounded-xl space-y-1.5">
+              <p className="text-xs font-mono font-bold text-zinc-300">
+                Official driver standings awaiting results sheet upload
+              </p>
+              <p className="text-[11px] font-mono text-zinc-500">
+                Calendar data is synced live from Google Sheets (ACC events only). Connect a driver results sheet to populate championship points.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Recent Results (Col 5) */}
         {snapshot.recentResults && (
           <div className="lg:col-span-5 bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-lg space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
-              <div className="flex items-center gap-2">
-                <Award className="w-4 h-4 text-emerald-400" />
-                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-white">
-                  Round {snapshot.recentResults.roundNumber} Results: {snapshot.recentResults.trackName}
+              <div className="flex items-center gap-2 min-w-0">
+                <Award className="w-4 h-4 text-emerald-400 shrink-0" />
+                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-white truncate">
+                  Last Completed: {snapshot.recentResults.trackName}
                 </h3>
               </div>
               <Link
                 to={`/series/round/${snapshot.recentResults.roundId}`}
-                className="text-[10px] font-mono text-red-500 hover:text-red-400 font-bold flex items-center gap-1"
+                className="text-[10px] font-mono text-red-500 hover:text-red-400 font-bold flex items-center gap-1 shrink-0"
               >
-                All Results <ChevronRight className="w-3 h-3" />
+                Round Details <ChevronRight className="w-3 h-3" />
               </Link>
             </div>
 
-            {/* Podium */}
-            <div className="space-y-2">
-              {snapshot.recentResults.podium.map((p) => (
-                <div
-                  key={p.pos}
-                  className="flex items-center justify-between p-3 bg-zinc-950 border border-zinc-800 rounded-xl"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className={`text-base font-black font-mono ${
-                        p.pos === 1
-                          ? "text-amber-400"
-                          : p.pos === 2
-                          ? "text-zinc-300"
-                          : "text-amber-700"
-                      }`}
-                    >
-                      P{p.pos}
-                    </span>
-                    <div>
-                      <span className="text-xs font-bold text-white font-mono block">
-                        @{p.name}
-                      </span>
-                      <span className="text-[10px] text-zinc-500">{p.car}</span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-mono font-bold text-zinc-300">
-                    {p.gap}
-                  </span>
-                </div>
-              ))}
+            <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400 bg-zinc-950/60 border border-zinc-800/80 px-3 py-2 rounded-lg">
+              <span className="truncate font-bold text-zinc-200">{snapshot.recentResults.seriesName}</span>
+              {snapshot.recentResults.format && (
+                <span className="text-zinc-500 shrink-0 ml-2">{snapshot.recentResults.format}</span>
+              )}
             </div>
+
+            {/* Podium */}
+            {snapshot.recentResults.podium.length > 0 ? (
+              <div className="space-y-2">
+                {snapshot.recentResults.podium.map((p) => (
+                  <div
+                    key={p.pos}
+                    className="flex items-center justify-between p-3 bg-zinc-950 border border-zinc-800 rounded-xl"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`text-base font-black font-mono ${
+                          p.pos === 1
+                            ? "text-amber-400"
+                            : p.pos === 2
+                            ? "text-zinc-300"
+                            : "text-amber-700"
+                        }`}
+                      >
+                        P{p.pos}
+                      </span>
+                      <div>
+                        <span className="text-xs font-bold text-white font-mono block">
+                          @{p.name}
+                        </span>
+                        <span className="text-[10px] text-zinc-500">{p.car}</span>
+                      </div>
+                    </div>
+                    <span className="text-xs font-mono font-bold text-zinc-300">
+                      {p.gap}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="p-6 text-center bg-zinc-950/60 border border-zinc-800/80 rounded-xl space-y-1.5">
+                <p className="text-xs font-mono font-bold text-zinc-300">
+                  Awaiting Official Race Classification
+                </p>
+                <p className="text-[11px] font-mono text-zinc-500">
+                  No driver classification sheet has been linked for this completed round yet.
+                </p>
+              </div>
+            )}
 
             {/* Fastest Lap Banner */}
             {snapshot.recentResults.fastestLap && (
