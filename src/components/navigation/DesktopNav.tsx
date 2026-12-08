@@ -59,40 +59,58 @@ export default function DesktopNav() {
             onMouseEnter={() => setIsSetupsDropdownOpen(true)}
             onMouseLeave={() => setIsSetupsDropdownOpen(false)}
           >
-            <button
-              className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1 ${
-                location.pathname.startsWith("/setups")
-                  ? "text-red-500 bg-red-950/40 border border-red-500/30"
-                  : "text-zinc-400 hover:text-white hover:bg-zinc-900"
-              }`}
-            >
-              Setups
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isSetupsDropdownOpen ? "rotate-180" : ""}`} />
-            </button>
+            <div className="flex items-center">
+              <Link
+                to="/setups/jaxtune"
+                onClick={() => setIsSetupsDropdownOpen(false)}
+                className={`px-3 py-1.5 rounded-l-md text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1 ${
+                  location.pathname.startsWith("/setups")
+                    ? "text-red-500 bg-red-950/40 border border-r-0 border-red-500/30"
+                    : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+                }`}
+              >
+                Setups
+              </Link>
+              <button
+                type="button"
+                aria-label="Toggle Setups Menu"
+                aria-expanded={isSetupsDropdownOpen}
+                onClick={() => setIsSetupsDropdownOpen((prev) => !prev)}
+                className={`px-1.5 py-1.5 rounded-r-md text-xs font-mono font-bold transition-all cursor-pointer flex items-center ${
+                  location.pathname.startsWith("/setups")
+                    ? "text-red-500 bg-red-950/40 border border-l-0 border-red-500/30"
+                    : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+                }`}
+              >
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isSetupsDropdownOpen ? "rotate-180" : ""}`} />
+              </button>
+            </div>
 
             {isSetupsDropdownOpen && (
-              <div className="absolute top-full left-0 mt-1 w-56 bg-zinc-900 border border-zinc-800 rounded-lg shadow-2xl py-1 z-50 animate-fade-in font-sans">
-                <Link
-                  to="/setups/jaxtune"
-                  onClick={() => setIsSetupsDropdownOpen(false)}
-                  className="block px-4 py-2 hover:bg-zinc-800 text-left transition-colors"
-                >
-                  <div className="text-xs font-bold text-white font-mono uppercase tracking-wider">
-                    ⚡ Jaxtune Setups
-                  </div>
-                  <div className="text-[10px] text-zinc-400">Curated, baseline ACC setups</div>
-                </Link>
-                <div className="border-t border-zinc-800/80 my-1"></div>
-                <Link
-                  to="/setups/community"
-                  onClick={() => setIsSetupsDropdownOpen(false)}
-                  className="block px-4 py-2 hover:bg-zinc-800 text-left transition-colors"
-                >
-                  <div className="text-xs font-bold text-white font-mono uppercase tracking-wider">
-                    👥 Community Tunes
-                  </div>
-                  <div className="text-[10px] text-zinc-400">My Tunes, Team Workspace & Sync</div>
-                </Link>
+              <div className="absolute top-full left-0 pt-1 w-56 z-50">
+                <div className="bg-zinc-900 border border-zinc-800 rounded-lg shadow-2xl py-1 animate-fade-in font-sans">
+                  <Link
+                    to="/setups/jaxtune"
+                    onClick={() => setIsSetupsDropdownOpen(false)}
+                    className="block px-4 py-2 hover:bg-zinc-800 text-left transition-colors"
+                  >
+                    <div className="text-xs font-bold text-white font-mono uppercase tracking-wider">
+                      ⚡ Jaxtune Setups
+                    </div>
+                    <div className="text-[10px] text-zinc-400">Curated, baseline ACC setups</div>
+                  </Link>
+                  <div className="border-t border-zinc-800/80 my-1"></div>
+                  <Link
+                    to="/setups/community"
+                    onClick={() => setIsSetupsDropdownOpen(false)}
+                    className="block px-4 py-2 hover:bg-zinc-800 text-left transition-colors"
+                  >
+                    <div className="text-xs font-bold text-white font-mono uppercase tracking-wider">
+                      👥 Community Tunes
+                    </div>
+                    <div className="text-[10px] text-zinc-400">My Tunes, Team Workspace & Sync</div>
+                  </Link>
+                </div>
               </div>
             )}
           </div>

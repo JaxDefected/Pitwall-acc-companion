@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Users, Folder, Github, Upload, Wrench, Trash2, RefreshCw, Layers } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useSetups } from "../context/SetupContext";
@@ -14,6 +14,7 @@ import { ACC_CARS, ACC_TRACKS } from "../utils/accParser";
 
 export default function CommunityPage() {
   const { setupId } = useParams<{ setupId?: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const {
@@ -35,7 +36,7 @@ export default function CommunityPage() {
   // Filters
   const [searchText, setSearchText] = useState("");
   const [carFilter, setCarFilter] = useState("all");
-  const [trackFilter, setTrackFilter] = useState("all");
+  const [trackFilter, setTrackFilter] = useState(searchParams.get("track") || "all");
   const [onlyPinnedCarsFilter, setOnlyPinnedCarsFilter] = useState(false);
 
   // Uploader modal state
@@ -84,12 +85,22 @@ export default function CommunityPage() {
         }
         setMobileView("inspection");
       }
+    } else {
+      setMobileView("registry");
     }
   }, [setupId, setupsList, tunedSetupsList, setActiveSetup]);
 
   // Filter shared / team setups
   const filteredSharedSetups = useMemo(() => {
     return setupsList.filter((setup) => {
+      if (
+        onlyPinnedCarsFilter &&
+        profile?.pinnedSeriesCars &&
+        profile.pinnedSeriesCars.length > 0 &&
+        !profile.pinnedSeriesCars.includes(setup.car)
+      ) {
+        return false;
+      }
       if (searchText.trim()) {
         const q = searchText.toLowerCase();
         const matches =
@@ -103,7 +114,7 @@ export default function CommunityPage() {
       if (trackFilter !== "all" && setup.track !== trackFilter) return false;
       return true;
     });
-  }, [setupsList, searchText, carFilter, trackFilter]);
+  }, [setupsList, searchText, carFilter, trackFilter, onlyPinnedCarsFilter, profile]);
 
   // Filter my tunes
   const filteredMyTunes = useMemo(() => {

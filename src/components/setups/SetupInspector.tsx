@@ -371,10 +371,19 @@ export default function SetupInspector({ setup, onBack }: SetupInspectorProps) {
                 { label: "REAR LEFT (LR)", pIdx: 2, cIdx: 2, tIdx: 2, casIdx: undefined },
                 { label: "REAR RIGHT (RR)", pIdx: 3, cIdx: 3, tIdx: 3, casIdx: undefined },
               ].map(({ label, pIdx, cIdx, tIdx, casIdx }) => {
-                const psi = parsedSetupData.tyrePressures[pIdx] || 26.8;
-                const camber = parsedSetupData.cambers[cIdx] || -3.5;
-                const toe = parsedSetupData.toes[tIdx] || -0.1;
-                const caster = casIdx !== undefined ? parsedSetupData.casters[casIdx] : null;
+                const rawPsi = parsedSetupData.tyrePressures?.[pIdx];
+                const psi = typeof rawPsi === "number" && Number.isFinite(rawPsi) ? rawPsi : 26.8;
+                const rawCamber = parsedSetupData.cambers?.[cIdx];
+                const camber = typeof rawCamber === "number" && Number.isFinite(rawCamber) ? rawCamber : -3.5;
+                const rawToe = parsedSetupData.toes?.[tIdx];
+                const toe = typeof rawToe === "number" && Number.isFinite(rawToe) ? rawToe : -0.1;
+                const rawCaster = casIdx !== undefined ? parsedSetupData.casters?.[casIdx] : null;
+                const caster =
+                  casIdx !== undefined
+                    ? typeof rawCaster === "number" && Number.isFinite(rawCaster)
+                      ? rawCaster
+                      : 8.5
+                    : null;
 
                 return (
                   <div
@@ -598,7 +607,10 @@ export default function SetupInspector({ setup, onBack }: SetupInspectorProps) {
                     Brake Bias
                   </span>
                   <span className="text-sm font-mono font-black text-white mt-1 block">
-                    {parsedSetupData.brakeBias.toFixed(1)}%
+                    {(typeof parsedSetupData.brakeBias === "number" && Number.isFinite(parsedSetupData.brakeBias)
+                      ? parsedSetupData.brakeBias
+                      : 58.0
+                    ).toFixed(1)}%
                   </span>
                 </div>
                 {renderStepper("brakeBias", 1)}
@@ -637,7 +649,7 @@ export default function SetupInspector({ setup, onBack }: SetupInspectorProps) {
                   Front Ride Height
                 </span>
                 <span className="text-lg font-mono font-black text-white mt-1 block">
-                  {parsedSetupData.rideHeights[0]} mm
+                  {parsedSetupData.rideHeights?.[0] ?? 55} mm
                 </span>
               </div>
 
@@ -646,7 +658,7 @@ export default function SetupInspector({ setup, onBack }: SetupInspectorProps) {
                   Rear Ride Height
                 </span>
                 <span className="text-lg font-mono font-black text-white mt-1 block">
-                  {parsedSetupData.rideHeights[1]} mm
+                  {parsedSetupData.rideHeights?.[1] ?? 68} mm
                 </span>
               </div>
 
@@ -655,7 +667,7 @@ export default function SetupInspector({ setup, onBack }: SetupInspectorProps) {
                   Aerodynamic Rake
                 </span>
                 <span className="text-lg font-mono font-black text-emerald-400 mt-1 block">
-                  +{parsedSetupData.rideHeights[1] - parsedSetupData.rideHeights[0]} mm
+                  +{(parsedSetupData.rideHeights?.[1] ?? 68) - (parsedSetupData.rideHeights?.[0] ?? 55)} mm
                 </span>
               </div>
             </div>

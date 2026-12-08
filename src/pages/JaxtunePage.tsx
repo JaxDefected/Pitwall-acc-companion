@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Sparkles, Activity } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
 import { useSetups } from "../context/SetupContext";
 import SetupHeader from "../components/setups/SetupHeader";
 import SetupFilterBar from "../components/setups/SetupFilterBar";
@@ -10,7 +11,9 @@ import { SetupItem } from "../firebase";
 
 export default function JaxtunePage() {
   const { setupId } = useParams<{ setupId?: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { profile } = useAuth();
   const {
     setupsList,
     activeSetup,
@@ -19,10 +22,12 @@ export default function JaxtunePage() {
     isMobile,
   } = useSetups();
 
+  const initialTrackParam = searchParams.get("track") || "all";
+
   // Filters
   const [searchText, setSearchText] = useState("");
   const [carFilter, setCarFilter] = useState("all");
-  const [trackFilter, setTrackFilter] = useState("all");
+  const [trackFilter, setTrackFilter] = useState(initialTrackParam);
   const [onlyPinnedCarsFilter, setOnlyPinnedCarsFilter] = useState(false);
 
   // Mobile view mode: 'registry' or 'inspection'
@@ -30,7 +35,14 @@ export default function JaxtunePage() {
     setupId ? "inspection" : "registry"
   );
 
-  // If setupId param is present, sync with activeSetup
+  useEffect(() => {
+    const t = searchParams.get("track");
+    if (t) {
+      setTrackFilter(t);
+    }
+  }, [searchParams]);
+
+  // If setupId param is present, sync with activeSetup; otherwise return to registry on mobile
   useEffect(() => {
     if (setupId && setupsList.length > 0) {
       const found = setupsList.find((s) => s.id === setupId);
@@ -38,12 +50,23 @@ export default function JaxtunePage() {
         setActiveSetup(found);
         setMobileView("inspection");
       }
+    } else if (!setupId) {
+      setMobileView("registry");
     }
   }, [setupId, setupsList, setActiveSetup]);
 
   // Filter curated setups
   const filteredSetups = useMemo(() => {
     return setupsList.filter((setup) => {
+      if (
+        onlyPinnedCarsFilter &&
+        profile?.pinnedSeriesCars &&
+        profile.pinnedSeriesCars.length > 0 &&
+        !profile.pinnedSeriesCars.includes(setup.car)
+      ) {
+        return false;
+      }
+
       // Search text
       if (searchText.trim()) {
         const query = searchText.toLowerCase();
@@ -68,7 +91,7 @@ export default function JaxtunePage() {
 
       return true;
     });
-  }, [setupsList, searchText, carFilter, trackFilter]);
+  }, [setupsList, searchText, carFilter, trackFilter, onlyPinnedCarsFilter, profile]);
 
   const handleSelectSetup = (setup: SetupItem) => {
     setActiveSetup(setup);
@@ -118,8 +141,22 @@ export default function JaxtunePage() {
             </div>
 
             {filteredSetups.length === 0 ? (
-              <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-8 text-center text-zinc-400">
+              <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-8 text-center text-zinc-400 space-y-3">
                 <p className="text-xs font-mono">No setups matched your filter parameters.</p>
+                {(searchText || carFilter !== "all" || trackFilter !== "all" || onlyPinnedCarsFilter) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchText("");
+                      setCarFilter("all");
+                      setTrackFilter("all");
+                      setOnlyPinnedCarsFilter(false);
+                    }}
+                    className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg text-xs font-mono font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    Clear Filters
+                  </button>
+                )}
               </div>
             ) : (
               <div className="space-y-2.5">

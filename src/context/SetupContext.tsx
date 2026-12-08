@@ -83,7 +83,8 @@ const DEMO_SETUPS: SetupItem[] = [
         alignment: {
           camber: [-3.8, -3.8, -3.2, -3.2],
           toe: [-0.12, -0.12, 0.16, 0.16],
-          caster: [8.6, 8.6]
+          casterLF: 10,
+          casterRF: 10
         },
         electronics: { tc1: 2, tc2: 2, abs: 3, ecuMap: 1 }
       },
@@ -129,7 +130,8 @@ const DEMO_SETUPS: SetupItem[] = [
         alignment: {
           camber: [-3.5, -3.5, -3.0, -3.0],
           toe: [-0.1, -0.1, 0.15, 0.15],
-          caster: [9.2, 9.2]
+          casterLF: 4,
+          casterRF: 4
         },
         electronics: { tc1: 3, tc2: 3, abs: 4, ecuMap: 1 }
       },

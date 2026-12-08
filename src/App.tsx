@@ -23,6 +23,50 @@ const LapTimesRoute = lazy(() => import("./pages/LapTimesRoute"));
 const EngineerRoute = lazy(() => import("./pages/EngineerRoute"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 
+class RouteErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; errorMessage: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, errorMessage: "" };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, errorMessage: error?.message || "Unexpected rendering error" };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="max-w-xl mx-auto my-16 p-6 bg-zinc-900 border border-zinc-800 rounded-2xl text-center space-y-4">
+          <h2 className="text-base font-mono font-bold uppercase text-red-500">
+            Page Render Error
+          </h2>
+          <p className="text-xs font-mono text-zinc-400">{this.state.errorMessage}</p>
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => this.setState({ hasError: false, errorMessage: "" })}
+              className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-mono font-bold uppercase cursor-pointer"
+            >
+              Retry
+            </button>
+            <Link
+              to="/"
+              onClick={() => this.setState({ hasError: false, errorMessage: "" })}
+              className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg text-xs font-mono font-bold uppercase"
+            >
+              Home
+            </Link>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function PageLoadingFallback() {
   return (
     <div className="flex-1 flex items-center justify-center min-h-[50vh]">
@@ -50,8 +94,9 @@ function AppContent() {
 
       {/* Main Page Route Area */}
       <main className="flex-1 w-full max-w-full">
-        <Suspense fallback={<PageLoadingFallback />}>
-          <Routes>
+        <RouteErrorBoundary>
+          <Suspense fallback={<PageLoadingFallback />}>
+            <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/series" element={<SeriesPage />} />
             <Route path="/series/round/:roundId" element={<RoundDetailPage />} />
@@ -67,8 +112,9 @@ function AppContent() {
             <Route path="/engineer" element={<EngineerRoute />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
+            </Routes>
+          </Suspense>
+        </RouteErrorBoundary>
       </main>
 
       {/* Global Footer */}
