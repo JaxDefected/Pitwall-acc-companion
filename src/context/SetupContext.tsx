@@ -226,16 +226,53 @@ export function SetupProvider({ children }: { children: React.ReactNode }) {
     return parseAccSetup(rawToParse, activeSetup.name);
   }, [activeSetup, isTuneMode, tunedRawData]);
 
-  // Initial data loading
+  // Initial data loading: merge public Firebase `setups` + team-shared `savedSetups`
   const refreshSetups = useCallback(async () => {
     setIsLoadingSetups(true);
     try {
-      const cloudSetups = await dbFetchSetups();
-      if (cloudSetups && cloudSetups.length > 0) {
-        setSetupsList(cloudSetups);
-        if (!activeSetup) {
-          setActiveSetup(cloudSetups[0]);
+      const [cloudSetups, tunedSetups] = await Promise.all([
+        dbFetchSetups(),
+        dbFetchTunedSetups().catch(() => [] as SavedSetupItem[]),
+      ]);
+
+      const mergedMap = new Map<string, SetupItem>();
+
+      for (const setup of cloudSetups || []) {
+        if (setup?.id) mergedMap.set(setup.id, setup);
+      }
+
+      for (const tune of tunedSetups || []) {
+        if (tune?.id && tune.isTeamWorkspace && !mergedMap.has(tune.id)) {
+          mergedMap.set(tune.id, {
+            id: tune.id,
+            name: tune.versionNote && tune.versionNote !== "Tweaked custom parameters."
+              ? `${ACC_CARS[tune.car] || tune.car} · ${tune.versionNote}`
+              : `${ACC_CARS[tune.car] || tune.car} (${ACC_TRACKS[tune.track] || tune.track})`,
+            car: tune.car,
+            track: tune.track,
+            notes: tune.notes || tune.versionNote || "Shared to Team Workspace",
+            rawData: tune.rawData,
+            createdAt: tune.createdAt,
+            updatedAt: tune.updatedAt,
+            uploadedBy: tune.authorUsername || "team",
+            uploadedByName: tune.authorUsername || "LNR Driver",
+          });
         }
+      }
+
+      const combined = Array.from(mergedMap.values());
+      if (combined.length > 0) {
+        setSetupsList(combined);
+        setActiveSetupState((prev) => {
+          if (!prev || prev.id.startsWith("demo_")) {
+            const first = combined[0];
+            if (first?.rawData) {
+              setTunedRawData(JSON.parse(JSON.stringify(first.rawData)));
+            }
+            return first;
+          }
+          return prev;
+        });
       } else {
         setSetupsList(DEMO_SETUPS);
       }
@@ -245,7 +282,7 @@ export function SetupProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setIsLoadingSetups(false);
     }
-  }, [activeSetup, setActiveSetup]);
+  }, []);
 
   const refreshTunedSetups = useCallback(async () => {
     setIsLoadingTunedSetups(true);

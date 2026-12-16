@@ -13,7 +13,7 @@ describe("Setups pages render & navigation", () => {
     cleanup();
   });
 
-  it("renders JaxtunePage and all 6 SetupInspector tabs without crashing", async () => {
+  it("renders JaxtunePage with JaxTune Library and allows inspecting cloud setups across all 6 tabs", async () => {
     await act(async () => {
       render(
         <MemoryRouter initialEntries={["/setups/jaxtune"]}>
@@ -28,7 +28,11 @@ describe("Setups pages render & navigation", () => {
     });
 
     expect(screen.getByText(/ACC SETUP LAB/i)).toBeTruthy();
+    expect(screen.getByText(/JaxTune Library Overview/i)).toBeTruthy();
     expect(screen.getAllByText(/Qualifying Hotlap/i).length).toBeGreaterThan(0);
+
+    // Click cloud setup card to switch right pane to SetupInspector
+    fireEvent.click(screen.getAllByText(/Qualifying Hotlap/i)[0]);
 
     for (const tabLabel of [
       "Electronics",

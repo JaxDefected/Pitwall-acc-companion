@@ -151,6 +151,54 @@ async function fetchSetupsLocal(): Promise<SetupItem[]> {
   return raw ? JSON.parse(raw) : [];
 }
 
+function decodeFirestoreValue(val: any): any {
+  if (!val || typeof val !== "object") return null;
+  if ("stringValue" in val) return val.stringValue;
+  if ("integerValue" in val) return Number(val.integerValue);
+  if ("doubleValue" in val) return Number(val.doubleValue);
+  if ("booleanValue" in val) return Boolean(val.booleanValue);
+  if ("timestampValue" in val) return val.timestampValue;
+  if ("nullValue" in val) return null;
+  if ("arrayValue" in val) {
+    return Array.isArray(val.arrayValue?.values)
+      ? val.arrayValue.values.map(decodeFirestoreValue)
+      : [];
+  }
+  if ("mapValue" in val) {
+    const out: Record<string, any> = {};
+    const fields = val.mapValue?.fields || {};
+    for (const [k, v] of Object.entries(fields)) {
+      out[k] = decodeFirestoreValue(v);
+    }
+    return out;
+  }
+  return null;
+}
+
+async function fetchCollectionViaRest<T>(collectionName: string): Promise<T[]> {
+  if (typeof window === "undefined" || (import.meta as any).env?.VITEST) return [];
+  const projectId = (finalFirebaseConfig as any).projectId || "pitwall-companion";
+  const dbId = (finalFirebaseConfig as any).firestoreDatabaseId || "(default)";
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(dbId)}/documents/${encodeURIComponent(collectionName)}?pageSize=100`;
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const docs = Array.isArray(data.documents) ? data.documents : [];
+    return docs.map((d: any) => {
+      const obj: Record<string, any> = { id: d.name?.split("/").pop() || "" };
+      const fields = d.fields || {};
+      for (const [k, v] of Object.entries(fields)) {
+        obj[k] = decodeFirestoreValue(v);
+      }
+      return obj as T;
+    });
+  } catch (err) {
+    console.warn(`REST fetch for ${collectionName} failed:`, err);
+    return [];
+  }
+}
+
 
 async function saveSetupsLocalBatch(newSetups: SetupItem[]): Promise<void> {
   if (newSetups.length === 0) return;
@@ -355,11 +403,25 @@ export async function dbFetchSetups(): Promise<SetupItem[]> {
       const items: SetupItem[] = [];
       querySnapshot.forEach((docSnap) => {
         const data = docSnap.data();
-        // Convert timestamp fields back to ISO
         const createTime = data.createdAt instanceof Timestamp ? data.createdAt.toDate().toISOString() : data.createdAt;
         const updateTime = data.updatedAt instanceof Timestamp ? data.updatedAt.toDate().toISOString() : data.updatedAt;
         items.push({
           ...(data as SetupItem),
+          id: data.id || docSnap.id,
+          createdAt: createTime || new Date().toISOString(),
+          updatedAt: updateTime || new Date().toISOString(),
+        });
+      });
+      if (items.length > 0) return items;
+      // Fallback: check unordered collection in case documents lack createdAt index field
+      const plainSnap = await getDocs(collection(db, "setups"));
+      plainSnap.forEach((docSnap) => {
+        const data = docSnap.data();
+        const createTime = data.createdAt instanceof Timestamp ? data.createdAt.toDate().toISOString() : data.createdAt;
+        const updateTime = data.updatedAt instanceof Timestamp ? data.updatedAt.toDate().toISOString() : data.updatedAt;
+        items.push({
+          ...(data as SetupItem),
+          id: data.id || docSnap.id,
           createdAt: createTime || new Date().toISOString(),
           updatedAt: updateTime || new Date().toISOString(),
         });
@@ -374,7 +436,14 @@ export async function dbFetchSetups(): Promise<SetupItem[]> {
       return [];
     }
   } else {
-    return fetchSetupsLocal();
+    const [restItems, localItems] = await Promise.all([
+      fetchCollectionViaRest<SetupItem>("setups"),
+      fetchSetupsLocal(),
+    ]);
+    const merged = new Map<string, SetupItem>();
+    for (const item of restItems) if (item?.id) merged.set(item.id, item);
+    for (const item of localItems) if (item?.id) merged.set(item.id, item);
+    return Array.from(merged.values());
   }
 }
 
@@ -634,7 +703,7 @@ export async function dbFetchTunedSetups(): Promise<SavedSetupItem[]> {
           updatedAt: updateTime || new Date().toISOString(),
         });
       });
-      return items;
+    return items;
     } catch (err) {
       if (isOfflineError(err)) {
         console.warn("Firestore is offline, fetching tuned setups locally:", err);
@@ -644,7 +713,14 @@ export async function dbFetchTunedSetups(): Promise<SavedSetupItem[]> {
       return [];
     }
   } else {
-    return fetchTunedSetupsLocal();
+    const [restItems, localItems] = await Promise.all([
+      fetchCollectionViaRest<SavedSetupItem>("savedSetups"),
+      fetchTunedSetupsLocal(),
+    ]);
+    const merged = new Map<string, SavedSetupItem>();
+    for (const item of restItems) if (item?.id) merged.set(item.id, item);
+    for (const item of localItems) if (item?.id) merged.set(item.id, item);
+    return Array.from(merged.values());
   }
 }
 
@@ -745,7 +821,14 @@ export async function dbFetchAllSetupRatings(): Promise<SetupRatingItem[]> {
       return [];
     }
   } else {
-    return fetchAllSetupRatingsLocal();
+    const [restItems, localItems] = await Promise.all([
+      fetchCollectionViaRest<SetupRatingItem>("setupRatings"),
+      fetchAllSetupRatingsLocal(),
+    ]);
+    const merged = new Map<string, SetupRatingItem>();
+    for (const item of restItems) if (item?.id) merged.set(item.id, item);
+    for (const item of localItems) if (item?.id) merged.set(item.id, item);
+    return Array.from(merged.values());
   }
 }
 

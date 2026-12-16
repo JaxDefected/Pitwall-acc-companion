@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { AlertTriangle, Database, Flame, Gauge, Info, Loader2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Database, Flame, Gauge, Info, Loader2 } from "lucide-react";
 import { ACC_CARS, ACC_TRACKS } from "../utils/accParser";
 import { getTargetRacePaceSeconds } from "../data/carNameMap";
 import { cars } from "../data/cars";
@@ -108,7 +108,7 @@ function ValueCell({ dv, carId }: { dv: DecodedValue; carId: string }) {
           <span>
             {psi !== null ? (
               <>
-                <strong className="text-zinc-900 font-extrabold">
+                <strong className="text-white font-extrabold">
                   {psi.toFixed(1)}
                   <span className="text-[10px] font-bold text-zinc-400 ml-0.5">PSI</span>
                 </strong>
@@ -116,7 +116,7 @@ function ValueCell({ dv, carId }: { dv: DecodedValue; carId: string }) {
               </>
             ) : (
               <>
-                <strong className="text-zinc-900 font-extrabold">{dv.click}</strong>
+                <strong className="text-white font-extrabold">{dv.click}</strong>
                 <span className="text-[10px] font-bold text-zinc-400 ml-1">clicks</span>
               </>
             )}
@@ -124,7 +124,7 @@ function ValueCell({ dv, carId }: { dv: DecodedValue; carId: string }) {
         );
       }
       return (
-        <strong className="text-zinc-900 font-extrabold">
+        <strong className="text-white font-extrabold">
           {dv.value === null ? dv.click : fmtNum(dv.value)}
           {dv.unit && <span className="text-[10px] font-bold text-zinc-400 ml-0.5">{dv.unit}</span>}
         </strong>
@@ -133,35 +133,35 @@ function ValueCell({ dv, carId }: { dv: DecodedValue; carId: string }) {
     case "undecoded":
       return (
         <span>
-          <strong className="text-zinc-500 font-extrabold">n/a</strong>
+          <strong className="text-zinc-400 font-extrabold">n/a</strong>
           {click}
-          {badge("undecoded", "bg-amber-50 text-amber-700 border-amber-200")}
+          {badge("undecoded", "bg-amber-500/15 text-amber-300 border-amber-500/30")}
         </span>
       );
     case "index-only":
       return (
         <span>
-          <strong className="text-zinc-500 font-extrabold">index</strong>
+          <strong className="text-zinc-400 font-extrabold">index</strong>
           {click}
-          {badge("index only", "bg-zinc-100 text-zinc-600 border-zinc-200")}
+          {badge("index only", "bg-zinc-800 text-zinc-300 border-zinc-700")}
         </span>
       );
     default:
       return (
         <span>
-          <strong className="text-zinc-900 font-extrabold">
+          <strong className="text-white font-extrabold">
             {dv.value === null ? "n/a" : fmtNum(dv.value)}
             {dv.unit && <span className="text-[10px] font-bold text-zinc-400 ml-0.5">{dv.unit}</span>}
           </strong>
           {click}
-          {dv.status === "single-option" && badge("fixed", "bg-zinc-100 text-zinc-600 border-zinc-200")}
+          {dv.status === "single-option" && badge("fixed", "bg-zinc-800 text-zinc-300 border-zinc-700")}
         </span>
       );
   }
 }
 
 // ---------------------------------------------------------------------------
-// Layout building blocks (mirror the native Cloud Sync setup viewer's cards)
+// Layout building blocks (dark motorsport theme matching SetupInspector)
 // ---------------------------------------------------------------------------
 
 export type GetValue = (path: string, index?: number) => DecodedValue | undefined;
@@ -172,11 +172,11 @@ interface PanelProps {
 }
 
 function ValueOrDash({ dv, carId }: { dv?: DecodedValue; carId: string }) {
-  return dv ? <ValueCell dv={dv} carId={carId} /> : <span className="text-zinc-400 font-bold">—</span>;
+  return dv ? <ValueCell dv={dv} carId={carId} /> : <span className="text-zinc-500 font-bold">—</span>;
 }
 
 /** One "Label: value" line inside a wheel block. */
-function SetupRow({ label, dv, carId, labelClass = "text-zinc-500" }: { label: string; dv?: DecodedValue; carId: string; labelClass?: string }) {
+function SetupRow({ label, dv, carId, labelClass = "text-zinc-400" }: { label: string; dv?: DecodedValue; carId: string; labelClass?: string }) {
   return (
     <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-1 text-xs">
       <span className={labelClass}>{label}:</span>
@@ -188,12 +188,12 @@ function SetupRow({ label, dv, carId, labelClass = "text-zinc-500" }: { label: s
 /** Axle card (front / rear) holding one block per corner. */
 function AxleCard({ title, subtitle, ariaLabel, children }: { title: string; subtitle: string; ariaLabel: string; children: ReactNode }) {
   return (
-    <div className="bg-white border border-zinc-200 p-4 rounded-lg shadow-sm" role="group" aria-label={ariaLabel}>
-      <div className="border-b border-zinc-200 pb-2 mb-3.5 flex justify-between items-center gap-2">
-        <span className="text-xs font-mono font-extrabold tracking-widest text-emerald-700 uppercase">{title}</span>
-        <span className="text-[10px] text-zinc-400 font-mono font-bold text-right">{subtitle}</span>
+    <div className="bg-zinc-950/60 border border-zinc-800 p-4 rounded-xl shadow-sm" role="group" aria-label={ariaLabel}>
+      <div className="border-b border-zinc-800 pb-2 mb-3.5 flex justify-between items-center gap-2">
+        <span className="text-xs font-mono font-extrabold tracking-widest text-emerald-400 uppercase">{title}</span>
+        <span className="text-[10px] text-zinc-500 font-mono font-bold text-right">{subtitle}</span>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-xs text-zinc-900">{children}</div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-xs text-zinc-200">{children}</div>
     </div>
   );
 }
@@ -204,9 +204,9 @@ function WheelBlock({ title, ariaLabel, compact = false, children }: { title: st
     <div
       role="group"
       aria-label={ariaLabel}
-      className={`${compact ? "p-3" : "p-4"} rounded-lg border bg-zinc-50 border-zinc-200 hover:border-brand transition-colors space-y-2.5`}
+      className={`${compact ? "p-3" : "p-4"} rounded-xl border bg-zinc-900/90 border-zinc-800 hover:border-red-500/40 transition-colors space-y-2.5`}
     >
-      <div className="text-[10px] text-zinc-500 uppercase border-b border-zinc-200 pb-1.5 font-black tracking-wider">{title}</div>
+      <div className="text-[10px] text-zinc-400 uppercase border-b border-zinc-800 pb-1.5 font-black tracking-wider">{title}</div>
       {children}
     </div>
   );
@@ -215,14 +215,14 @@ function WheelBlock({ title, ariaLabel, compact = false, children }: { title: st
 /** Label / value / description card used for single (non per-corner) values. */
 function StatCard({ label, dv, carId, valueClass = "", children }: { label: string; dv?: DecodedValue; carId: string; valueClass?: string; children: ReactNode }) {
   return (
-    <div className="bg-white border border-zinc-200 p-4 rounded-lg flex justify-between items-center gap-3 font-mono shadow-sm">
+    <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl flex justify-between items-center gap-3 font-mono shadow-sm">
       <div>
-        <span className="text-zinc-500 text-[10px] uppercase block font-bold">{label}</span>
-        <div className={`mt-1 text-xl font-extrabold text-zinc-900 ${valueClass}`}>
+        <span className="text-zinc-400 text-[10px] uppercase block font-bold">{label}</span>
+        <div className={`mt-1 text-xl font-extrabold text-white ${valueClass}`}>
           <ValueOrDash dv={dv} carId={carId} />
         </div>
       </div>
-      <span className="text-[10px] text-zinc-500 max-w-[200px] text-right font-medium font-sans">{children}</span>
+      <span className="text-[10px] text-zinc-400 max-w-[200px] text-right font-medium font-sans">{children}</span>
     </div>
   );
 }
@@ -237,7 +237,7 @@ function TyresPanel({ get, carId }: PanelProps) {
 
   const wheelBlock = (w: { idx: number; short: string; aria: string }, axle: "Front" | "Rear") => (
     <WheelBlock key={w.idx} title={`${w.short} ${axle} Wheel`} ariaLabel={w.aria}>
-      <SetupRow label="Tyre Pressure" dv={get(P.pressure, w.idx)} carId={carId} labelClass="text-zinc-600 font-semibold" />
+      <SetupRow label="Tyre Pressure" dv={get(P.pressure, w.idx)} carId={carId} labelClass="text-zinc-300 font-semibold" />
       <SetupRow label="Toe" dv={get(P.toe, w.idx)} carId={carId} />
       <SetupRow label="Camber" dv={get(P.camber, w.idx)} carId={carId} />
       {/* ACC stores a single caster value (casterLF) shared by both front wheels */}
@@ -248,10 +248,10 @@ function TyresPanel({ get, carId }: PanelProps) {
   return (
     <div className="space-y-4">
       {compound && (
-        <div className="bg-white border border-zinc-200 shadow-sm rounded-lg px-4 py-3 flex items-center justify-between gap-3 font-mono text-xs">
-          <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-black">Tyre Compound</span>
+        <div className="bg-zinc-950 border border-zinc-800 shadow-sm rounded-xl px-4 py-3 flex items-center justify-between gap-3 font-mono text-xs">
+          <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-black">Tyre Compound</span>
           <span>
-            <strong className="text-zinc-900 font-extrabold">{compoundName}</strong>
+            <strong className="text-white font-extrabold">{compoundName}</strong>
             <span className="text-[10px] font-bold text-zinc-400 ml-1">[{compound.click}]</span>
           </span>
         </div>
@@ -268,12 +268,12 @@ function TyresPanel({ get, carId }: PanelProps) {
 
 function BigStatCard({ title, hoverClass, valueClass, dv, carId, children }: { title: string; hoverClass: string; valueClass: string; dv?: DecodedValue; carId: string; children: ReactNode }) {
   return (
-    <div className={`bg-white border border-zinc-200 rounded-lg p-5 text-center shadow-sm ${hoverClass} transition-all`}>
-      <span className="text-zinc-500 font-mono text-[10px] tracking-wider uppercase block font-bold">{title}</span>
+    <div className={`bg-zinc-950 border border-zinc-800 rounded-xl p-5 text-center shadow-sm ${hoverClass} transition-all`}>
+      <span className="text-zinc-400 font-mono text-[10px] tracking-wider uppercase block font-bold">{title}</span>
       <div className={`text-4xl font-mono font-black mt-2 flex items-center justify-center ${valueClass}`}>
         <ValueOrDash dv={dv} carId={carId} />
       </div>
-      <p className="text-[10px] text-zinc-600 mt-2.5 leading-relaxed bg-zinc-50 p-2 rounded-lg font-medium">{children}</p>
+      <p className="text-[10px] text-zinc-400 mt-2.5 leading-relaxed bg-zinc-900 p-2 rounded-lg font-medium">{children}</p>
     </div>
   );
 }
@@ -284,27 +284,27 @@ function ElectronicsPanel({ get, carId }: PanelProps) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <BigStatCard title="Traction Control 1 (TC1)" hoverClass="hover:border-brand" valueClass="[&_strong]:text-brand" dv={get(P.tc1)} carId={carId}>
+        <BigStatCard title="Traction Control 1 (TC1)" hoverClass="hover:border-red-500/60" valueClass="[&_strong]:text-red-400" dv={get(P.tc1)} carId={carId}>
           Initial slip detection severity. Lower is more aggressive, permitting greater slide slip angle before deployment.
         </BigStatCard>
-        <BigStatCard title="Traction Control 2 (TC2 / Cut)" hoverClass="hover:border-blue-500" valueClass="[&_strong]:text-blue-700" dv={get(P.tc2)} carId={carId}>
+        <BigStatCard title="Traction Control 2 (TC2 / Cut)" hoverClass="hover:border-blue-500/60" valueClass="[&_strong]:text-blue-400" dv={get(P.tc2)} carId={carId}>
           Engine torque cut depth once traction loss occurs. Higher numbers initiate deeper fuel cuts to limit wheelspin.
         </BigStatCard>
-        <BigStatCard title="Anti-Lock Braking System (ABS)" hoverClass="hover:border-emerald-600" valueClass="[&_strong]:text-emerald-700" dv={get(P.abs)} carId={carId}>
+        <BigStatCard title="Anti-Lock Braking System (ABS)" hoverClass="hover:border-emerald-500/60" valueClass="[&_strong]:text-emerald-400" dv={get(P.abs)} carId={carId}>
           Wheel speed lock threshold limit. Lower limits create tighter threshold braking but raise the lock up risk on bumps.
         </BigStatCard>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-        <div className="bg-zinc-50 border border-zinc-200 p-3 rounded-lg text-center shadow-xs">
-          <span className="text-zinc-500 font-mono text-[10px] block font-bold">ECU Engine Map</span>
-          <div className="flex items-center justify-center gap-1.5 mt-1.5 text-sm font-mono font-black text-zinc-900">
+        <div className="bg-zinc-950 border border-zinc-800 p-3 rounded-xl text-center shadow-xs">
+          <span className="text-zinc-400 font-mono text-[10px] block font-bold">ECU Engine Map</span>
+          <div className="flex items-center justify-center gap-1.5 mt-1.5 text-sm font-mono font-black text-white">
             {ecuMap && <span>Map</span>}
             <ValueOrDash dv={ecuMap} carId={carId} />
           </div>
         </div>
-        <div className="bg-zinc-50 border border-zinc-200 p-3 rounded-lg text-center shadow-xs flex flex-col justify-center items-center">
-          <span className="text-zinc-500 font-mono text-[10px] block font-bold">Recorded Telemetry Laps</span>
-          <div className="flex items-center justify-center gap-1.5 mt-1.5 text-sm font-mono font-black text-zinc-900">
+        <div className="bg-zinc-950 border border-zinc-800 p-3 rounded-xl text-center shadow-xs flex flex-col justify-center items-center">
+          <span className="text-zinc-400 font-mono text-[10px] block font-bold">Recorded Telemetry Laps</span>
+          <div className="flex items-center justify-center gap-1.5 mt-1.5 text-sm font-mono font-black text-white">
             <ValueOrDash dv={telemetryLaps} carId={carId} />
             {telemetryLaps && <span>Laps</span>}
           </div>
@@ -316,9 +316,9 @@ function ElectronicsPanel({ get, carId }: PanelProps) {
 
 function TopStat({ label, dv, carId, valueClass, captions }: { label: string; dv?: DecodedValue; carId: string; valueClass: string; captions: string[] }) {
   return (
-    <div className="px-2 flex flex-col items-center justify-center md:border-r md:border-zinc-200 md:last:border-0">
-      <span className="text-zinc-500 font-mono text-[10px] uppercase block tracking-wider font-bold">{label}</span>
-      <div className={`mt-1 text-2xl font-mono font-extrabold text-zinc-900 ${valueClass}`}>
+    <div className="px-2 flex flex-col items-center justify-center md:border-r md:border-zinc-800 md:last:border-0">
+      <span className="text-zinc-400 font-mono text-[10px] uppercase block tracking-wider font-bold">{label}</span>
+      <div className={`mt-1 text-2xl font-mono font-extrabold text-white ${valueClass}`}>
         <ValueOrDash dv={dv} carId={carId} />
       </div>
       {captions.map((c) => (
@@ -333,20 +333,20 @@ function TopStat({ label, dv, carId, valueClass, captions }: { label: string; dv
 function MechanicalPanel({ get, carId }: PanelProps) {
   const springBlock = (w: { idx: number; short: string; aria: string }) => (
     <WheelBlock key={w.idx} title={`${w.short} Wheel`} ariaLabel={w.aria} compact>
-      <SetupRow label="Wheel Rate" dv={get(P.wheelRate, w.idx)} carId={carId} labelClass="text-zinc-600 font-normal" />
-      <SetupRow label="Bumpstop Rate" dv={get(P.bumpStopRate, w.idx)} carId={carId} labelClass="text-zinc-600 font-normal" />
-      <SetupRow label="Bumpstop Range" dv={get(P.bumpStopRange, w.idx)} carId={carId} labelClass="text-zinc-600 font-normal" />
+      <SetupRow label="Wheel Rate" dv={get(P.wheelRate, w.idx)} carId={carId} labelClass="text-zinc-300 font-normal" />
+      <SetupRow label="Bumpstop Rate" dv={get(P.bumpStopRate, w.idx)} carId={carId} labelClass="text-zinc-300 font-normal" />
+      <SetupRow label="Bumpstop Range" dv={get(P.bumpStopRange, w.idx)} carId={carId} labelClass="text-zinc-300 font-normal" />
     </WheelBlock>
   );
 
   return (
     <div className="space-y-4">
       {/* Top chassis setup bar */}
-      <div className="bg-white border border-zinc-200 p-4 rounded-lg grid grid-cols-2 md:grid-cols-4 gap-4 text-center shadow-sm text-zinc-900">
+      <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl grid grid-cols-2 md:grid-cols-4 gap-4 text-center shadow-sm text-white">
         <TopStat label="Front ARB" dv={get(P.arbFront)} carId={carId} valueClass="" captions={["Anti-Roll Bar Steps"]} />
-        <TopStat label="Brake Power" dv={get(P.brakePower)} carId={carId} valueClass="[&_strong]:text-emerald-600" captions={["Typically 100% but can try above figure if running no ABS"]} />
-        <TopStat label="Brake Bias" dv={get(P.brakeBias)} carId={carId} valueClass="[&_strong]:text-blue-600" captions={["Towards the front of the car"]} />
-        <TopStat label="Steer Ratio" dv={get(P.steerRatio)} carId={carId} valueClass="[&_strong]:text-amber-600" captions={["Low = Faster & Sharper", "High = Smoother & Slower"]} />
+        <TopStat label="Brake Power" dv={get(P.brakePower)} carId={carId} valueClass="[&_strong]:text-emerald-400" captions={["Typically 100% but can try above figure if running no ABS"]} />
+        <TopStat label="Brake Bias" dv={get(P.brakeBias)} carId={carId} valueClass="[&_strong]:text-blue-400" captions={["Towards the front of the car"]} />
+        <TopStat label="Steer Ratio" dv={get(P.steerRatio)} carId={carId} valueClass="[&_strong]:text-amber-400" captions={["Low = Faster & Sharper", "High = Smoother & Slower"]} />
       </div>
 
       <AxleCard title="FRONT WHEELS (LF/RF)" subtitle="FRONT AXLE SPRING RATES" ariaLabel="Front Wheels Spring Rates">
@@ -361,7 +361,7 @@ function MechanicalPanel({ get, carId }: PanelProps) {
         <StatCard label="Rear Anti-Roll Bar (Rear ARB)" dv={get(P.arbRear)} carId={carId}>
           Rear lateral roll resistance step settings.
         </StatCard>
-        <StatCard label="Diff Preload Torque" dv={get(P.preload)} carId={carId} valueClass="[&_strong]:text-amber-700">
+        <StatCard label="Diff Preload Torque" dv={get(P.preload)} carId={carId} valueClass="[&_strong]:text-amber-400">
           Clutch spring threshold to lock the rear differential.
         </StatCard>
       </div>
@@ -373,9 +373,9 @@ function DampersPanel({ get, carId }: PanelProps) {
   const damperBlock = (w: { idx: number; short: string; aria: string }) => (
     <WheelBlock key={w.idx} title={`${w.short} Wheel`} ariaLabel={w.aria} compact>
       <SetupRow label="Bump (Slow)" dv={get(P.bumpSlow, w.idx)} carId={carId} />
-      <SetupRow label="Fast Bump" dv={get(P.bumpFast, w.idx)} carId={carId} labelClass="text-orange-600 font-semibold" />
-      <SetupRow label="Rebound" dv={get(P.reboundSlow, w.idx)} carId={carId} labelClass="text-zinc-600 font-semibold" />
-      <SetupRow label="Fast Rebound" dv={get(P.reboundFast, w.idx)} carId={carId} labelClass="text-teal-600 font-semibold" />
+      <SetupRow label="Fast Bump" dv={get(P.bumpFast, w.idx)} carId={carId} labelClass="text-orange-400 font-semibold" />
+      <SetupRow label="Rebound" dv={get(P.reboundSlow, w.idx)} carId={carId} labelClass="text-zinc-300 font-semibold" />
+      <SetupRow label="Fast Rebound" dv={get(P.reboundFast, w.idx)} carId={carId} labelClass="text-teal-400 font-semibold" />
     </WheelBlock>
   );
 
@@ -393,8 +393,8 @@ function DampersPanel({ get, carId }: PanelProps) {
 
 function AeroRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex justify-between bg-zinc-50 border border-zinc-200 p-2 rounded text-zinc-900 font-semibold items-center gap-2">
-      <span className="text-zinc-500 font-sans font-medium">{label}:</span>
+    <div className="flex justify-between bg-zinc-900 border border-zinc-800 p-2.5 rounded-lg text-white font-semibold items-center gap-2">
+      <span className="text-zinc-400 font-sans font-medium">{label}:</span>
       {children}
     </div>
   );
@@ -421,11 +421,11 @@ function AeroPanel({ get, carId }: PanelProps) {
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Front Aero */}
-        <div className="bg-white border border-zinc-200 p-4 rounded-lg flex flex-col justify-between shadow-sm">
+        <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl flex flex-col justify-between shadow-sm">
           <div>
-            <div className="border-b border-zinc-200 pb-2 mb-3 flex justify-between items-center">
-              <span className="text-xs font-mono font-extrabold tracking-widest text-emerald-700 uppercase">FRONT AERODYNAMICS & DUCTS</span>
-              <span className="text-[10px] font-mono font-bold text-zinc-400">GRIP INPUTS</span>
+            <div className="border-b border-zinc-800 pb-2 mb-3 flex justify-between items-center">
+              <span className="text-xs font-mono font-extrabold tracking-widest text-emerald-400 uppercase">FRONT AERODYNAMICS & DUCTS</span>
+              <span className="text-[10px] font-mono font-bold text-zinc-500">GRIP INPUTS</span>
             </div>
             <div className="space-y-3 font-mono text-xs">
               <AeroRow label="Front Ride Height">
@@ -437,17 +437,17 @@ function AeroPanel({ get, carId }: PanelProps) {
               <AeroRow label="Front Brake Duct">{duct(0)}</AeroRow>
             </div>
           </div>
-          <div className="text-[10px] text-zinc-500 mt-3 pt-3 border-t border-zinc-200 font-sans leading-relaxed font-semibold">
+          <div className="text-[10px] text-zinc-400 mt-3 pt-3 border-t border-zinc-800 font-sans leading-relaxed font-semibold">
             Lowers static nose height to force air over hood creating downforce, cooling tires via Front Brake Ducts.
           </div>
         </div>
 
         {/* Rear Aero */}
-        <div className="bg-white border border-zinc-200 p-4 rounded-lg flex flex-col justify-between shadow-sm">
+        <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl flex flex-col justify-between shadow-sm">
           <div>
-            <div className="border-b border-zinc-200 pb-2 mb-3 flex justify-between items-center">
-              <span className="text-xs font-mono font-extrabold tracking-widest text-emerald-700 uppercase">REAR AERODYNAMICS & DUCTS</span>
-              <span className="text-[10px] font-mono font-bold text-zinc-400">DOWNFORCE STABILITY</span>
+            <div className="border-b border-zinc-800 pb-2 mb-3 flex justify-between items-center">
+              <span className="text-xs font-mono font-extrabold tracking-widest text-emerald-400 uppercase">REAR AERODYNAMICS & DUCTS</span>
+              <span className="text-[10px] font-mono font-bold text-zinc-500">DOWNFORCE STABILITY</span>
             </div>
             <div className="space-y-3 font-mono text-xs">
               <AeroRow label="Rear Ride Height">
@@ -459,16 +459,16 @@ function AeroPanel({ get, carId }: PanelProps) {
               <AeroRow label="Rear Brake Duct">{duct(1)}</AeroRow>
             </div>
           </div>
-          <div className="text-[10px] text-zinc-500 mt-3 pt-3 border-t border-zinc-200 font-sans leading-relaxed font-semibold">
+          <div className="text-[10px] text-zinc-400 mt-3 pt-3 border-t border-zinc-800 font-sans leading-relaxed font-semibold">
             High tail heights combined with rear wing angles generate exponential suction drag (ground effect rake).
           </div>
         </div>
       </div>
 
       {rake !== null && (
-        <div className="bg-white border border-zinc-200 p-3 rounded font-mono text-xs text-center flex justify-between items-center shadow-sm">
-          <span className="text-zinc-500 uppercase text-[10px] font-bold">Aero Rake Height Difference</span>
-          <span className="font-black text-emerald-700 text-sm">
+        <div className="bg-zinc-950 border border-zinc-800 p-3 rounded-xl font-mono text-xs text-center flex justify-between items-center shadow-sm">
+          <span className="text-zinc-400 uppercase text-[10px] font-bold">Aero Rake Height Difference</span>
+          <span className="font-black text-emerald-400 text-sm">
             {fmtNum(Math.abs(rake))} mm {rake >= 0 ? "Nose-Down" : "Nose-Up"} angle
           </span>
         </div>
@@ -500,26 +500,25 @@ function TrackStatsCard({ stats, carId }: { stats: ImportedTrackStats; carId: st
     ["Brake zones", fmtNum(stats.brakeZones)],
     ["Hot pressure", `${fmtNum(stats.hotPsi)} psi`],
     ["Brake peak", `${fmtNum(stats.brakePeakC)} °C`],
-    // No LFM reference for this car/track -> show N/A rather than the generic imported average
     ["Target Race Pace", targetRacePaceSecs !== null ? fmtLap(targetRacePaceSecs) : "N/A"],
     ["Length", `${fmtNum(stats.lengthKm)} km`],
   ];
   return (
-    <div className="border-t border-zinc-200 bg-zinc-50/60 p-4 sm:p-5">
+    <div className="border-t border-zinc-800 bg-zinc-950/60 p-4 sm:p-5">
       <div className="flex items-center gap-2 mb-3">
-        <Gauge className="w-4 h-4 text-zinc-500" />
-        <span className="text-[10px] font-mono font-extrabold uppercase tracking-widest text-zinc-600">
+        <Gauge className="w-4 h-4 text-red-500" />
+        <span className="text-[10px] font-mono font-extrabold uppercase tracking-widest text-zinc-300">
           Track info · {ACC_TRACKS[stats.id] ?? stats.name}
         </span>
-        <span className="text-[9px] font-mono font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border bg-amber-50 text-amber-700 border-amber-200">
-          Imported
+        <span className="text-[9px] font-mono font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border bg-amber-500/15 text-amber-300 border-amber-500/30">
+          JaxTune
         </span>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {items.map(([k, v]) => (
-          <div key={k} className="bg-white border border-zinc-200 rounded px-2.5 py-2">
-            <span className="block text-[9px] font-mono text-zinc-400 uppercase tracking-widest font-bold">{k}</span>
-            <span className="text-xs font-mono font-black text-zinc-900">{v}</span>
+          <div key={k} className="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-2">
+            <span className="block text-[9px] font-mono text-zinc-500 uppercase tracking-widest font-bold">{k}</span>
+            <span className="text-xs font-mono font-black text-white">{v}</span>
           </div>
         ))}
       </div>
@@ -544,6 +543,8 @@ export interface ImportedSetupViewerProps {
   onlyPinnedCars?: boolean;
   /** Callback to toggle the "Series Only" filter */
   onToggleOnlyPinnedCars?: (checked: boolean) => void;
+  /** Optional mobile back button handler */
+  onBack?: () => void;
 }
 
 export default function ImportedSetupViewer({
@@ -553,6 +554,7 @@ export default function ImportedSetupViewer({
   pinnedCars,
   onlyPinnedCars,
   onToggleOnlyPinnedCars,
+  onBack,
 }: ImportedSetupViewerProps) {
   const [manifest, setManifest] = useState<ImportedManifest | null>(null);
   const [manifestError, setManifestError] = useState<string | null>(null);
@@ -582,6 +584,20 @@ export default function ImportedSetupViewer({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Respond when parent explicitly selects a new initialTrack/car/slot
+  useEffect(() => {
+    if (!manifest) return;
+    if (initialCar && manifest.cars.some((c) => c.appId === initialCar)) {
+      setCarId(initialCar);
+    }
+    if (initialTrack && manifest.tracks.some((t) => t.id === initialTrack)) {
+      setTrackId(initialTrack);
+    }
+    if (initialSlot) {
+      setSlot(initialSlot);
+    }
+  }, [manifest, initialCar, initialTrack, initialSlot]);
 
   const carEntry = useMemo(() => manifest?.cars.find((c) => c.appId === carId), [manifest, carId]);
   const trackStats = useMemo(() => manifest?.tracks.find((t) => t.id === trackId), [manifest, trackId]);
@@ -615,7 +631,6 @@ export default function ImportedSetupViewer({
 
   const fieldsByPath = useMemo(() => new Map((fields ?? []).map((f) => [f.path, f])), [fields]);
 
-  /** Looks up one decoded value: `index` is the wheel (0 = LF, 1 = RF, 2 = LR, 3 = RR) or axle slot. */
   const getValue: GetValue = (path, index = 0) => fieldsByPath.get(path)?.values[index];
 
   const importedFuel = useMemo(() => {
@@ -652,55 +667,67 @@ export default function ImportedSetupViewer({
 
   if (manifestError) {
     return (
-      <div className="bg-white border border-zinc-200 shadow-xs rounded-lg p-8 text-center text-xs text-zinc-600 font-mono">
-        <AlertTriangle className="w-6 h-6 text-amber-600 mx-auto mb-2" />
-        Imported setup library unavailable: {manifestError}
+      <div className="bg-zinc-900 border border-zinc-800 shadow-lg rounded-2xl p-8 text-center text-xs text-zinc-400 font-mono">
+        <AlertTriangle className="w-6 h-6 text-amber-500 mx-auto mb-2" />
+        JaxTune setup library unavailable: {manifestError}
       </div>
     );
   }
 
   if (!manifest) {
     return (
-      <div className="bg-white border border-zinc-200 shadow-xs rounded-lg p-12 flex items-center justify-center gap-2 text-xs font-mono text-zinc-500">
-        <Loader2 className="w-4 h-4 animate-spin" /> Loading imported setup library…
+      <div className="bg-zinc-900 border border-zinc-800 shadow-lg rounded-2xl p-12 flex items-center justify-center gap-2 text-xs font-mono text-zinc-400">
+        <Loader2 className="w-4 h-4 animate-spin text-red-500" /> Loading JaxTune setup library…
       </div>
     );
   }
 
-  const selectCls = "w-full bg-white border border-zinc-250 hover:border-zinc-350 px-2.5 py-2 text-zinc-900 rounded font-mono text-xs font-bold focus:ring-1 focus:ring-red-500 outline-none cursor-pointer";
+  const selectCls =
+    "w-full bg-zinc-950 border border-zinc-800 hover:border-zinc-700 px-3 py-2.5 text-white rounded-lg font-mono text-base md:text-xs font-bold focus:ring-1 focus:ring-red-500 outline-none cursor-pointer min-h-[44px] md:min-h-0";
 
   return (
-    <div id="imported-setup-viewer" className="bg-white border border-zinc-200 shadow-xs rounded-lg overflow-hidden flex flex-col">
+    <div id="imported-setup-viewer" className="bg-zinc-900 border border-zinc-800 shadow-2xl rounded-2xl overflow-hidden flex flex-col font-sans text-left">
       {/* Header + selectors */}
-      <div className="p-5 md:p-6 bg-zinc-50 border-b border-zinc-200 space-y-4">
+      <div className="p-4 sm:p-6 bg-zinc-950/60 border-b border-zinc-800 space-y-4">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="lg:hidden flex items-center gap-1 text-xs font-mono font-bold text-red-500 hover:text-red-400"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to List
+          </button>
+        )}
+
         <div className="space-y-1.5">
-          <span className="text-[10px] font-mono bg-zinc-100 text-zinc-700 border border-zinc-200 px-2 py-0.5 rounded uppercase font-extrabold tracking-widest inline-flex items-center gap-1.5">
-            <Database className="w-3 h-3" /> Imported setup library
+          <span className="text-[10px] font-mono bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded uppercase font-extrabold tracking-widest inline-flex items-center gap-1.5">
+            <Database className="w-3 h-3" /> JaxTune Setup Library ({manifest.totalSetups.toLocaleString()} Setups)
           </span>
-          <h2 className="text-xl md:text-2xl font-black text-zinc-950 tracking-tight leading-snug">
+          <h2 className="text-xl md:text-2xl font-black text-white tracking-tight leading-snug">
             {carEntry ? carLabel(carEntry.appId, carEntry.name, carEntry.matched) : "Select a car"}
           </h2>
-          <p className="text-xs text-zinc-650 font-mono font-semibold">
+          <p className="text-xs text-zinc-400 font-mono font-semibold">
             {trackStats ? ACC_TRACKS[trackStats.id] ?? trackStats.name : ""} · {SLOT_LABELS[slot]}
           </p>
         </div>
 
         {hasPinnedCars && (
-          <div className="flex items-center justify-between bg-red-50/45 border border-red-200/50 rounded-lg p-2.5 hover:bg-red-50/60 transition-all">
+          <div className="flex items-center justify-between bg-red-950/20 border border-red-500/20 rounded-lg p-2.5 hover:bg-red-950/30 transition-all">
             <div className="flex items-center gap-2">
               <Flame className="w-4 h-4 text-red-500 animate-pulse shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-black text-red-700 tracking-tight leading-none">Series Vehicles Active</p>
+                <p className="text-xs font-black text-red-400 tracking-tight leading-none">Series Vehicles Active</p>
                 <p className="text-[10px] text-zinc-500 mt-0.5 font-mono leading-none">Pin list: {pinnedCars!.length} cars configured</p>
               </div>
             </div>
             {onToggleOnlyPinnedCars && (
-              <label className="flex items-center gap-2 text-xs text-red-600 font-bold bg-white border border-red-200 hover:border-red-350 shadow-3xs px-3 py-1.5 rounded-lg cursor-pointer select-none active:scale-95 transition-all h-9 shrink-0">
+              <label className="flex items-center gap-2 text-xs text-red-400 font-bold bg-zinc-900 border border-red-500/30 hover:border-red-500/50 px-3 py-1.5 rounded-lg cursor-pointer select-none active:scale-95 transition-all h-9 shrink-0">
                 <input
                   type="checkbox"
                   checked={Boolean(onlyPinnedCars)}
                   onChange={(e) => onToggleOnlyPinnedCars(e.target.checked)}
-                  className="accent-brand w-4 h-4 cursor-pointer block shrink-0"
+                  className="accent-red-600 w-4 h-4 cursor-pointer block shrink-0"
                 />
                 <span className="font-mono text-[10px] font-black uppercase tracking-wider">Series Only</span>
               </label>
@@ -710,12 +737,12 @@ export default function ImportedSetupViewer({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="block">
-            <span className="block text-[10px] font-mono font-black uppercase text-zinc-500 tracking-wider mb-1">Car</span>
+            <span className="block text-[10px] font-mono font-black uppercase text-zinc-400 tracking-wider mb-1">Car</span>
             <select className={selectCls} value={carId} onChange={(e) => setCarId(e.target.value)}>
               {carsByClass.map(([cls, list]) => (
-                <optgroup key={cls} label={cls}>
+                <optgroup key={cls} label={cls} className="bg-zinc-900 text-zinc-400">
                   {list.map((c) => (
-                    <option key={c.appId} value={c.appId}>
+                    <option key={c.appId} value={c.appId} className="bg-zinc-950 text-white">
                       {carLabel(c.appId, c.name, c.matched)}
                     </option>
                   ))}
@@ -724,10 +751,10 @@ export default function ImportedSetupViewer({
             </select>
           </label>
           <label className="block">
-            <span className="block text-[10px] font-mono font-black uppercase text-zinc-500 tracking-wider mb-1">Circuit</span>
+            <span className="block text-[10px] font-mono font-black uppercase text-zinc-400 tracking-wider mb-1">Circuit</span>
             <select className={selectCls} value={trackId} onChange={(e) => setTrackId(e.target.value)}>
               {manifest.tracks.map((t) => (
-                <option key={t.id} value={t.id}>
+                <option key={t.id} value={t.id} className="bg-zinc-950 text-white">
                   {ACC_TRACKS[t.id] ?? t.name}
                 </option>
               ))}
@@ -737,7 +764,7 @@ export default function ImportedSetupViewer({
 
         {/* Slot selector */}
         <div>
-          <span className="block text-[10px] font-mono font-black uppercase text-zinc-500 tracking-wider mb-1">Setup Type</span>
+          <span className="block text-[10px] font-mono font-black uppercase text-zinc-400 tracking-wider mb-1.5">Setup Type</span>
           <div role="radiogroup" aria-label="Setup slot" className="flex flex-wrap gap-1.5">
             {WORKSHOP_SLOTS.map((s) => {
               const enabled = availableSlots.includes(s);
@@ -745,13 +772,16 @@ export default function ImportedSetupViewer({
               return (
                 <button
                   key={s}
+                  type="button"
                   role="radio"
                   aria-checked={active}
                   disabled={!enabled}
                   onClick={() => setSlot(s)}
                   title={enabled ? SLOT_LABELS[s] : `${SLOT_LABELS[s]} not available for this car/circuit`}
-                  className={`px-2.5 py-1.5 rounded border text-[10px] sm:text-xs font-mono font-extrabold tracking-wider transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 ${
-                    active ? "bg-red-600 border-red-700 text-white" : "bg-white border-zinc-250 text-zinc-700 hover:border-red-300"
+                  className={`px-2.5 py-1.5 rounded-lg border text-[10px] sm:text-xs font-mono font-extrabold tracking-wider transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 min-h-[36px] ${
+                    active
+                      ? "bg-red-600 border-red-500 text-white shadow-md shadow-red-600/20"
+                      : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-red-500/40"
                   }`}
                 >
                   {SLOT_LABELS[s]}
@@ -762,24 +792,27 @@ export default function ImportedSetupViewer({
         </div>
       </div>
 
-      {/* Source label (always visible on imported setups) */}
-      <div className="bg-amber-500/10 border-b border-amber-500/30 px-4 sm:px-5 py-2.5 flex items-start gap-2 text-[11px] font-mono text-amber-800 font-semibold">
-        <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-        <span>{manifest.source.label}</span>
+      {/* Source note */}
+      <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 sm:px-5 py-2.5 flex items-start gap-2 text-[11px] font-mono text-amber-300 font-semibold">
+        <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
+        <span>JaxTune by PitWall for Late Night Racing · {manifest.source.label}</span>
       </div>
 
-      {/* Setup tabs (same tab strip as the native setup viewer) */}
-      <div className="bg-zinc-100/85 border-b border-zinc-200 flex font-mono text-xs overflow-x-auto scrollbar-none" role="tablist" aria-label="Setup Parameters">
+      {/* Setup tabs */}
+      <div className="bg-zinc-950/80 border-b border-zinc-800 flex font-mono text-xs overflow-x-auto scrollbar-none px-2 pt-1 gap-1" role="tablist" aria-label="Setup Parameters">
         {TABS.map((t) => (
           <button
             key={t.id}
+            type="button"
             id={`imported-tab-btn-${t.id}`}
             role="tab"
             aria-selected={tab === t.id}
             aria-controls={`imported-tabpanel-${t.id}`}
             onClick={() => setTab(t.id)}
-            className={`px-5 py-3.5 md:py-3 border-b-2 font-bold cursor-pointer transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 ${
-              tab === t.id ? "border-red-600 text-brand bg-white font-black" : "border-transparent text-zinc-500 hover:text-zinc-900 font-medium"
+            className={`px-4 py-3 border-b-2 font-bold cursor-pointer transition-colors shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+              tab === t.id
+                ? "border-red-500 text-white bg-zinc-900/70 font-black"
+                : "border-transparent text-zinc-500 hover:text-zinc-300 font-medium"
             }`}
           >
             {t.label}
@@ -790,14 +823,14 @@ export default function ImportedSetupViewer({
       {/* Body */}
       <div className="p-4 sm:p-5 min-h-[220px]">
         {carError ? (
-          <div className="text-xs bg-red-50 border border-red-200 text-red-700 p-2.5 rounded flex items-center gap-2 font-mono">
+          <div className="text-xs bg-red-950/40 border border-red-800 text-red-300 p-3 rounded-lg flex items-center gap-2 font-mono">
             <AlertTriangle className="w-4 h-4 shrink-0" /> {carError}
           </div>
         ) : carLoading || !fields ? (
-          <div className="flex items-center justify-center gap-2 text-xs font-mono text-zinc-500 py-12">
+          <div className="flex items-center justify-center gap-2 text-xs font-mono text-zinc-400 py-12">
             {carLoading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Loading setups for this car…
+                <Loader2 className="w-4 h-4 animate-spin text-red-500" /> Loading setups for this car…
               </>
             ) : (
               "No imported setup for this car, circuit and setup type."
@@ -808,14 +841,14 @@ export default function ImportedSetupViewer({
             <SetupPanel tab={tab} get={getValue} carId={carId} />
           </div>
         )}
-        <div className="mt-4 p-3 rounded border border-zinc-200 bg-zinc-50 text-xs font-mono text-zinc-800 leading-relaxed">
-  <span className="font-bold text-zinc-900">Note:</span> Setup units are decoded from per-car tables in the imported data (inferred, unverified); the raw ACC click is shown in [brackets]. Tyre pressures are shown in PSI (the car's minimum pressure plus 0.1 PSI per click).
-</div>
+        <div className="mt-4 p-3 rounded-xl border border-zinc-800 bg-zinc-950/70 text-xs font-mono text-zinc-300 leading-relaxed">
+          <span className="font-bold text-white">Note:</span> Setup units are decoded from per-car tables in the imported data (inferred, unverified); the raw ACC click is shown in [brackets]. Tyre pressures are shown in PSI (the car's minimum pressure plus 0.1 PSI per click).
+        </div>
       </div>
 
       {trackStats && <TrackStatsCard stats={trackStats} carId={carId} />}
 
-      <div className="border-t border-zinc-200 bg-zinc-50/60 p-4 sm:p-5">
+      <div className="border-t border-zinc-800 bg-zinc-950/60 p-4 sm:p-5">
         <FuelStrategyTab
           fuel={importedFuel}
           activeTrack={trackId}

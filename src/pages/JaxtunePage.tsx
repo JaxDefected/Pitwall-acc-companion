@@ -1,13 +1,16 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, Suspense, lazy } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { Sparkles, Activity } from "lucide-react";
+import { Database, Loader2 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useSetups } from "../context/SetupContext";
 import SetupHeader from "../components/setups/SetupHeader";
 import SetupFilterBar from "../components/setups/SetupFilterBar";
 import SetupCard from "../components/setups/SetupCard";
 import SetupInspector from "../components/setups/SetupInspector";
+import ImportedTeamList, { type ImportedSelection } from "../components/ImportedTeamList";
 import { SetupItem } from "../firebase";
+
+const ImportedSetupViewer = lazy(() => import("../components/ImportedSetupViewer"));
 
 export default function JaxtunePage() {
   const { setupId } = useParams<{ setupId?: string }>();
@@ -30,6 +33,12 @@ export default function JaxtunePage() {
   const [trackFilter, setTrackFilter] = useState(initialTrackParam);
   const [onlyPinnedCarsFilter, setOnlyPinnedCarsFilter] = useState(false);
 
+  // Inspection source: 'library' shows 8,325 JaxTune setups (ImportedSetupViewer), 'custom' shows SetupInspector for a Firebase/curated setup
+  const [viewSource, setViewSource] = useState<"library" | "custom">(
+    setupId ? "custom" : "library"
+  );
+  const [importedSelection, setImportedSelection] = useState<ImportedSelection | null>(null);
+
   // Mobile view mode: 'registry' or 'inspection'
   const [mobileView, setMobileView] = useState<"registry" | "inspection">(
     setupId ? "inspection" : "registry"
@@ -42,12 +51,13 @@ export default function JaxtunePage() {
     }
   }, [searchParams]);
 
-  // If setupId param is present, sync with activeSetup; otherwise return to registry on mobile
+  // Sync setupId param with activeSetup; when no setupId param, default to JaxTune library view on desktop and registry list on mobile
   useEffect(() => {
     if (setupId && setupsList.length > 0) {
       const found = setupsList.find((s) => s.id === setupId);
       if (found) {
         setActiveSetup(found);
+        setViewSource("custom");
         setMobileView("inspection");
       }
     } else if (!setupId) {
@@ -55,7 +65,7 @@ export default function JaxtunePage() {
     }
   }, [setupId, setupsList, setActiveSetup]);
 
-  // Filter curated setups
+  // Filter Firebase / curated setups
   const filteredSetups = useMemo(() => {
     return setupsList.filter((setup) => {
       if (
@@ -67,7 +77,6 @@ export default function JaxtunePage() {
         return false;
       }
 
-      // Search text
       if (searchText.trim()) {
         const query = searchText.toLowerCase();
         const matchesName = setup.name.toLowerCase().includes(query);
@@ -79,12 +88,10 @@ export default function JaxtunePage() {
         }
       }
 
-      // Car filter
       if (carFilter !== "all" && setup.car !== carFilter) {
         return false;
       }
 
-      // Track filter
       if (trackFilter !== "all" && setup.track !== trackFilter) {
         return false;
       }
@@ -95,7 +102,19 @@ export default function JaxtunePage() {
 
   const handleSelectSetup = (setup: SetupItem) => {
     setActiveSetup(setup);
+    setViewSource("custom");
     navigate(`/setups/jaxtune/${setup.id}`);
+    if (isMobile) {
+      setMobileView("inspection");
+    }
+  };
+
+  const handleImportedSelect = (sel: ImportedSelection) => {
+    setImportedSelection(sel);
+    setViewSource("library");
+    if (setupId) {
+      navigate("/setups/jaxtune");
+    }
     if (isMobile) {
       setMobileView("inspection");
     }
@@ -111,9 +130,9 @@ export default function JaxtunePage() {
       {/* Segmented header: Jaxtune | Community */}
       <SetupHeader />
 
-      {/* Main Grid: Registry List (left) + Inspection Panel (right) */}
+      {/* Main Grid: Registry List (left) + Inspection Viewer (right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Filter & Setup List (Col span 5 on desktop) */}
+        {/* Left Column: Filter, JaxTune Library Browser & Firebase Setups */}
         <div
           className={`lg:col-span-5 space-y-4 ${
             isMobile && mobileView === "inspection" ? "hidden" : "block"
@@ -131,18 +150,67 @@ export default function JaxtunePage() {
             setOnlyPinnedCarsFilter={setOnlyPinnedCarsFilter}
           />
 
-          {/* Setups List Cards */}
-          <div className="space-y-3">
+          {/* Quick Viewer Launch Banner */}
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-2.5 shadow-md text-left">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-mono font-extrabold text-red-500 uppercase tracking-widest flex items-center gap-1.5">
+                <Database className="w-3.5 h-3.5" />
+                JaxTune Library Overview
+              </span>
+              {viewSource === "custom" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewSource("library");
+                    if (setupId) navigate("/setups/jaxtune");
+                    if (isMobile) setMobileView("inspection");
+                  }}
+                  className="text-[10px] font-mono font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer"
+                >
+                  View Library →
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              Full ACC setup library across <strong className="text-zinc-200">54 cars × 25 circuits</strong> (Qualli-Fast, Qualli-Safe, Race-Fast, Race-Safe, Wet, Mixed & Aggressive).
+            </p>
+            {isMobile && (
+              <button
+                type="button"
+                onClick={() => {
+                  setViewSource("library");
+                  setMobileView("inspection");
+                }}
+                className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-mono font-bold uppercase tracking-wider cursor-pointer"
+              >
+                Open JaxTune Setup Viewer →
+              </button>
+            )}
+          </div>
+
+          {/* 8,325-setup Imported JaxTune Library Browser */}
+          <ImportedTeamList
+            carFilter={carFilter}
+            trackFilter={trackFilter}
+            searchText={searchText}
+            selected={viewSource === "library" ? importedSelection : null}
+            onSelect={handleImportedSelect}
+            pinnedCars={profile?.pinnedSeriesCars}
+            onlyPinnedCars={onlyPinnedCarsFilter}
+          />
+
+          {/* Cloud / Firebase Curated Setups */}
+          <div className="space-y-3 pt-1">
             <div className="flex items-center justify-between text-xs font-mono text-zinc-400 px-1">
               <span className="font-bold uppercase tracking-wider">
-                Curated Setups ({filteredSetups.length})
+                Cloud & Team Setups ({filteredSetups.length})
               </span>
-              <span className="text-[10px] text-zinc-500">ACC v1.9+ Physics</span>
+              <span className="text-[10px] text-zinc-500">Firebase Synced</span>
             </div>
 
             {filteredSetups.length === 0 ? (
-              <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-8 text-center text-zinc-400 space-y-3">
-                <p className="text-xs font-mono">No setups matched your filter parameters.</p>
+              <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 text-center text-zinc-400 space-y-3">
+                <p className="text-xs font-mono">No cloud team setups matched your filter parameters.</p>
                 {(searchText || carFilter !== "all" || trackFilter !== "all" || onlyPinnedCarsFilter) && (
                   <button
                     type="button"
@@ -171,7 +239,7 @@ export default function JaxtunePage() {
                     <SetupCard
                       key={setup.id}
                       setup={setup}
-                      isActive={activeSetup?.id === setup.id}
+                      isActive={viewSource === "custom" && activeSetup?.id === setup.id}
                       onSelect={handleSelectSetup}
                       avgRating={avg}
                       reviewCount={setupRatings.length}
@@ -183,16 +251,42 @@ export default function JaxtunePage() {
           </div>
         </div>
 
-        {/* Right Column: Setup Inspector (Col span 7 on desktop) */}
+        {/* Right Column: JaxTune Imported Viewer (default) or Firebase Setup Inspector */}
         <div
           className={`lg:col-span-7 ${
             isMobile && mobileView === "registry" ? "hidden" : "block"
           }`}
         >
-          <SetupInspector
-            setup={activeSetup}
-            onBack={isMobile ? handleBackToList : undefined}
-          />
+          {viewSource === "custom" ? (
+            <SetupInspector
+              setup={activeSetup}
+              onBack={isMobile ? handleBackToList : undefined}
+            />
+          ) : (
+            <Suspense
+              fallback={
+                <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-12 flex items-center justify-center gap-2 text-xs font-mono text-zinc-400">
+                  <Loader2 className="w-4 h-4 animate-spin text-red-500" />
+                  Loading JaxTune setup library…
+                </div>
+              }
+            >
+              <ImportedSetupViewer
+                key={
+                  importedSelection
+                    ? `${importedSelection.car}|${importedSelection.track}|${importedSelection.slot}`
+                    : `default|${carFilter}|${trackFilter}`
+                }
+                initialCar={importedSelection?.car || (carFilter !== "all" ? carFilter : undefined)}
+                initialTrack={importedSelection?.track || (trackFilter !== "all" ? trackFilter : undefined)}
+                initialSlot={importedSelection?.slot}
+                pinnedCars={profile?.pinnedSeriesCars}
+                onlyPinnedCars={onlyPinnedCarsFilter}
+                onToggleOnlyPinnedCars={setOnlyPinnedCarsFilter}
+                onBack={isMobile ? handleBackToList : undefined}
+              />
+            </Suspense>
+          )}
         </div>
       </div>
     </div>

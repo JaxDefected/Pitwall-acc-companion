@@ -1,6 +1,6 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, Suspense, lazy } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { Users, Folder, Github, Upload, Wrench, Trash2, RefreshCw, Layers } from "lucide-react";
+import { Github, Upload, Wrench, Trash2, Loader2 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useSetups } from "../context/SetupContext";
 import { useGitHubSync, parseGithubPath } from "../hooks/useGitHubSync";
@@ -9,8 +9,11 @@ import SetupFilterBar from "../components/setups/SetupFilterBar";
 import SetupCard from "../components/setups/SetupCard";
 import SetupInspector from "../components/setups/SetupInspector";
 import SetupUploader from "../components/setups/SetupUploader";
+import ImportedTeamList, { type ImportedSelection } from "../components/ImportedTeamList";
 import { SetupItem, SavedSetupItem, dbDeleteSetup } from "../firebase";
 import { ACC_CARS, ACC_TRACKS } from "../utils/accParser";
+
+const ImportedSetupViewer = lazy(() => import("../components/ImportedSetupViewer"));
 
 export default function CommunityPage() {
   const { setupId } = useParams<{ setupId?: string }>();
@@ -41,6 +44,9 @@ export default function CommunityPage() {
 
   // Uploader modal state
   const [isUploaderOpen, setIsUploaderOpen] = useState(false);
+
+  // Imported setup selection (when browsing JaxTune entries inside Shared Workspace)
+  const [importedSelection, setImportedSelection] = useState<ImportedSelection | null>(null);
 
   // Mobile view state
   const [mobileView, setMobileView] = useState<"registry" | "inspection">(
@@ -153,8 +159,16 @@ export default function CommunityPage() {
   }, [githubTree, carFilter, trackFilter, searchText]);
 
   const handleSelectSetup = (setup: SetupItem) => {
+    setImportedSelection(null);
     setActiveSetup(setup);
     navigate(`/setups/community/${setup.id}`);
+    if (isMobile) {
+      setMobileView("inspection");
+    }
+  };
+
+  const handleImportedSelect = (sel: ImportedSelection) => {
+    setImportedSelection(sel);
     if (isMobile) {
       setMobileView("inspection");
     }
@@ -254,24 +268,36 @@ export default function CommunityPage() {
             setOnlyPinnedCarsFilter={setOnlyPinnedCarsFilter}
           />
 
-          {/* Tab 1: Shared Setups */}
+          {/* Tab 1: Shared Setups + Imported Library */}
           {activeTab === "shared" && (
-            <div className="space-y-2.5">
-              {filteredSharedSetups.length === 0 ? (
-                <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-8 text-center text-zinc-400">
-                  <p className="text-xs font-mono">No shared community setups matched your filters.</p>
-                </div>
-              ) : (
-                filteredSharedSetups.map((setup) => (
-                  <SetupCard
-                    key={setup.id}
-                    setup={setup}
-                    isActive={activeSetup?.id === setup.id}
-                    onSelect={handleSelectSetup}
-                    onDelete={handleDeleteSharedSetup}
-                  />
-                ))
-              )}
+            <div className="space-y-4">
+              <div className="space-y-2.5">
+                {filteredSharedSetups.length === 0 ? (
+                  <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-8 text-center text-zinc-400">
+                    <p className="text-xs font-mono">No shared community setups matched your filters.</p>
+                  </div>
+                ) : (
+                  filteredSharedSetups.map((setup) => (
+                    <SetupCard
+                      key={setup.id}
+                      setup={setup}
+                      isActive={!importedSelection && activeSetup?.id === setup.id}
+                      onSelect={handleSelectSetup}
+                      onDelete={handleDeleteSharedSetup}
+                    />
+                  ))
+                )}
+              </div>
+
+              <ImportedTeamList
+                carFilter={carFilter}
+                trackFilter={trackFilter}
+                searchText={searchText}
+                selected={importedSelection}
+                onSelect={handleImportedSelect}
+                pinnedCars={profile?.pinnedSeriesCars}
+                onlyPinnedCars={onlyPinnedCarsFilter}
+              />
             </div>
           )}
 
@@ -400,16 +426,38 @@ export default function CommunityPage() {
           )}
         </div>
 
-        {/* Right Column: Setup Inspector */}
+        {/* Right Column: Imported Viewer or Setup Inspector */}
         <div
           className={`lg:col-span-7 ${
             isMobile && mobileView === "registry" ? "hidden" : "block"
           }`}
         >
-          <SetupInspector
-            setup={activeSetup}
-            onBack={isMobile ? () => setMobileView("registry") : undefined}
-          />
+          {importedSelection ? (
+            <Suspense
+              fallback={
+                <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-12 flex items-center justify-center gap-2 text-xs font-mono text-zinc-400">
+                  <Loader2 className="w-4 h-4 animate-spin text-red-500" />
+                  Loading JaxTune setup library…
+                </div>
+              }
+            >
+              <ImportedSetupViewer
+                key={`${importedSelection.car}|${importedSelection.track}|${importedSelection.slot}`}
+                initialCar={importedSelection.car}
+                initialTrack={importedSelection.track}
+                initialSlot={importedSelection.slot}
+                pinnedCars={profile?.pinnedSeriesCars}
+                onlyPinnedCars={onlyPinnedCarsFilter}
+                onToggleOnlyPinnedCars={setOnlyPinnedCarsFilter}
+                onBack={isMobile ? () => setMobileView("registry") : undefined}
+              />
+            </Suspense>
+          ) : (
+            <SetupInspector
+              setup={activeSetup}
+              onBack={isMobile ? () => setMobileView("registry") : undefined}
+            />
+          )}
         </div>
       </div>
 
