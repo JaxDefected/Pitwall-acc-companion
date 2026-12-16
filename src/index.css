@@ -31,15 +31,43 @@
   --color-zinc-955: #09090b;
 }
 
+html {
+  background-color: #09090b;
+  color: #f4f4f5;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   background-color: #09090b;
   color: #f4f4f5;
   font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
   /* Safe-area padding integration for notch devices and Dynamic Islands */
   padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   padding-bottom: 0px;
   min-height: 100vh;
+  min-height: 100dvh;
+}
+
+@layer base {
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role="button"]:focus-visible,
+  [role="tab"]:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #f87171;
+    outline-offset: 2px;
+  }
 }
 
 /* Prevent accidental text highlighting and disable double-tap zoom on all interactive elements on mobile fast taps */
@@ -62,6 +90,9 @@ a,
 input[type="text"],
 input[type="number"],
 input[type="password"],
+input[type="email"],
+input[type="search"],
+input[type="url"],
 textarea {
   -webkit-user-select: text;
   -moz-user-select: text;
@@ -70,12 +101,9 @@ textarea {
   touch-action: manipulation;
 }
 
-/* Set up dynamic stable gutter spacing for scrollable containers to prevent content layout shifts */
+/* Only explicit scroll regions reserve scrollbar gutter so flex/grid cards stay centered on 375px viewports */
 .scroll-container,
-.custom-scrollbar,
-main,
-section,
-div {
+.custom-scrollbar {
   scrollbar-gutter: stable;
 }
 

@@ -39,14 +39,14 @@ export default function TuningWorkshopBanner({
 
   if (variant === "bottom") {
     return (
-      <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mt-6 font-mono text-zinc-900">
+      <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mt-6 font-sans text-zinc-100">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center text-zinc-950 shrink-0 mt-0.5">
-            <Wrench className="w-5 h-5" />
+            <Wrench className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-xs font-black text-zinc-900 font-sans tracking-wider uppercase">Active Tuning Sandbox Modded</p>
-            <p className="text-xs text-zinc-600 leading-normal mt-1 font-medium max-w-xl">
+            <p className="text-xs font-extrabold text-amber-300 tracking-wider uppercase">Active Tuning Sandbox Modded</p>
+            <p className="text-xs text-zinc-300 leading-normal mt-1 max-w-xl">
               Parameters edited in Tyre pressures, Alignment, Electronics, Mechanical, or Dampers. Save variant to preserve changes.
             </p>
           </div>
@@ -56,17 +56,19 @@ export default function TuningWorkshopBanner({
           <div className="w-full sm:w-64">
             <input
               type="text"
+              aria-label="Version note"
               placeholder="Version note (e.g. Sunset cooling adjustment)"
               value={versionNote}
               onChange={(e) => setVersionNote(e.target.value)}
-              className="w-full bg-white border border-zinc-250 text-zinc-900 px-3 py-2.5 rounded-lg text-xs placeholder-zinc-400 outline-none focus:border-amber-500 h-11"
+              className="w-full bg-zinc-950 border border-zinc-700 text-zinc-100 px-3 py-2.5 rounded-lg text-base md:text-xs placeholder-zinc-500 outline-none focus:border-amber-500 min-h-[44px]"
             />
           </div>
 
           <select
+            aria-label="Target track for custom setup"
             value={targetTrack}
             onChange={(e) => setTargetTrack(e.target.value)}
-            className="bg-white border border-zinc-200 text-zinc-900 text-xs px-3 py-2 rounded-lg cursor-pointer font-sans focus:outline-none focus:border-amber-500 h-11 shrink-0 w-full sm:w-auto font-mono"
+            className="bg-zinc-950 border border-zinc-700 text-zinc-100 text-base md:text-xs px-3 py-2 rounded-lg cursor-pointer font-sans focus:outline-none focus:border-amber-500 min-h-[44px] shrink-0 w-full sm:w-auto"
           >
             {Object.entries(ACC_TRACKS).map(([key, name]) => (
               <option key={key} value={key}>
@@ -75,22 +77,23 @@ export default function TuningWorkshopBanner({
             ))}
           </select>
 
-          <label className="flex items-center justify-center sm:justify-start gap-2.5 text-xs text-zinc-700 bg-white/60 hover:bg-white border border-zinc-200 hover:border-zinc-300 px-3.5 py-2 rounded-lg cursor-pointer select-none font-bold shadow-3xs transition-all active:scale-[0.98] h-11 shrink-0 w-full sm:w-auto">
+          <label className="flex items-center justify-center sm:justify-start gap-2.5 text-xs text-zinc-200 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 px-3.5 py-2 rounded-lg cursor-pointer select-none font-semibold transition-all active:scale-[0.98] min-h-[44px] shrink-0 w-full sm:w-auto">
             <input
               type="checkbox"
               checked={isTeamWorkspace}
               onChange={(e) => setIsTeamWorkspace(e.target.checked)}
-              className="accent-amber-600 w-4.5 h-4.5 rounded border-zinc-300 focus:ring-amber-500 cursor-pointer"
+              className="accent-amber-500 w-4 h-4 rounded border-zinc-600 focus:ring-amber-500 cursor-pointer"
             />
             <span>Share to Team Workspace</span>
           </label>
 
           <button
+            type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-black px-5 py-2.5 rounded-lg text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shrink-0 h-11 w-full sm:w-auto"
+            className="bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold px-5 py-2.5 rounded-lg text-xs uppercase tracking-wider shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer shrink-0 min-h-[44px] w-full sm:w-auto"
           >
-            <span>{isSaving ? "Saving..." : "💾 Save Custom Variant"}</span>
+            <span>{isSaving ? "Saving..." : "Save Custom Variant"}</span>
           </button>
         </div>
       </div>
@@ -98,14 +101,14 @@ export default function TuningWorkshopBanner({
   }
 
   return (
-    <div className="bg-amber-500/10 border-b border-amber-500/30 p-4 shrink-0 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs font-mono">
+    <div className="bg-amber-500/10 border-b border-amber-500/30 p-4 shrink-0 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs font-sans text-zinc-100">
       <div className="flex items-center gap-2.5">
-        <div className="bg-amber-500 text-black p-2 rounded-md shrink-0">
-          <Wrench className="w-4 h-4" />
+        <div className="bg-amber-500 text-zinc-950 p-2 rounded-md shrink-0">
+          <Wrench className="w-4 h-4" aria-hidden="true" />
         </div>
         <div>
-          <h4 className="font-extrabold text-amber-600 uppercase tracking-wider text-xs">Active Tuning Workshop Mode</h4>
-          <p className="text-[10px] text-zinc-650 mt-0.5 leading-tight">
+          <h4 className="font-bold text-amber-300 uppercase tracking-wider text-xs">Active Tuning Workshop Mode</h4>
+          <p className="text-[11px] text-zinc-300 mt-0.5 leading-snug">
             Modify values using +/- controls inside the Tyre pressures, Electronics, and Mechanical sections.
           </p>
         </div>
@@ -115,18 +118,20 @@ export default function TuningWorkshopBanner({
         <div className="flex flex-col gap-1 flex-1 min-w-[200px]">
           <input
             type="text"
+            aria-label="Version note"
             placeholder="Version note (e.g. Sunset cooling adjustment)"
             value={versionNote}
             onChange={(e) => setVersionNote(e.target.value)}
-            className="w-full bg-white border border-zinc-250 text-zinc-900 px-3 py-1.5 rounded text-base md:text-xs min-h-[44px] md:min-h-0 placeholder-zinc-400 outline-none focus:border-amber-500"
+            className="w-full bg-zinc-950 border border-zinc-700 text-zinc-100 px-3 py-1.5 rounded-lg text-base md:text-xs min-h-[44px] md:min-h-[38px] placeholder-zinc-500 outline-none focus:border-amber-500"
           />
         </div>
 
-        <div className="flex flex-col gap-1 shrink-0 min-w-[150px]">
+        <div className="flex flex-col gap-1 shrink-0 min-w-[160px]">
           <select
+            aria-label="Target track for custom setup"
             value={targetTrack}
             onChange={(e) => setTargetTrack(e.target.value)}
-            className="w-full bg-white border border-zinc-250 text-zinc-900 px-3 py-1.5 rounded text-base md:text-xs min-h-[44px] md:min-h-0 outline-none focus:border-amber-500 cursor-pointer font-sans"
+            className="w-full bg-zinc-950 border border-zinc-700 text-zinc-100 px-3 py-1.5 rounded-lg text-base md:text-xs min-h-[44px] md:min-h-[38px] outline-none focus:border-amber-500 cursor-pointer font-sans"
           >
             {Object.entries(ACC_TRACKS).map(([key, name]) => (
               <option key={key} value={key}>
@@ -136,28 +141,30 @@ export default function TuningWorkshopBanner({
           </select>
         </div>
 
-        <label className="flex items-center gap-1.5 text-xs text-zinc-650 cursor-pointer select-none font-bold">
+        <label className="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer select-none font-semibold min-h-[44px] md:min-h-[38px]">
           <input
             type="checkbox"
             checked={isTeamWorkspace}
             onChange={(e) => setIsTeamWorkspace(e.target.checked)}
-            className="accent-amber-500 w-3.5 h-3.5 rounded border-zinc-300 focus:ring-amber-550"
+            className="accent-amber-500 w-4 h-4 rounded border-zinc-600 focus:ring-amber-500"
           />
           Share to Team Workspace
         </label>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
+            type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="bg-amber-600 hover:bg-amber-750 disabled:opacity-50 text-white font-extrabold px-3 py-1.5 rounded cursor-pointer transition-colors text-xs uppercase tracking-wider shadow-md active:scale-95 text-center"
+            className="bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold px-3.5 py-2 min-h-[44px] md:min-h-[38px] rounded-lg cursor-pointer transition-colors text-xs uppercase tracking-wider shadow-md active:scale-95 text-center"
           >
             {isSaving ? "Saving..." : "Save Variant"}
           </button>
           {onCancel && (
             <button
+              type="button"
               onClick={onCancel}
-              className="bg-zinc-200 hover:bg-zinc-300 text-zinc-705 font-extrabold px-3 py-1.5 rounded cursor-pointer transition-colors text-xs active:scale-95 text-center"
+              className="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-semibold px-3.5 py-2 min-h-[44px] md:min-h-[38px] rounded-lg cursor-pointer transition-colors text-xs active:scale-95 text-center"
             >
               Cancel
             </button>

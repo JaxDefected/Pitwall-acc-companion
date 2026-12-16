@@ -71,35 +71,39 @@ export default function OnboardingModal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-zinc-950/85 backdrop-blur-md z-[150] flex items-center justify-center p-4 font-sans"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="onboarding-title"
+        className="fixed inset-0 bg-zinc-950/85 backdrop-blur-md z-[150] flex items-center justify-center p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] font-sans"
       >
         <motion.div
           initial={{ scale: 0.95, y: 20 }}
           animate={{ scale: 1, y: 0 }}
           exit={{ scale: 0.95, y: 20 }}
-          className="bg-white border border-zinc-200 rounded-xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative text-zinc-900 max-h-[90vh] overflow-y-auto"
+          className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-xl w-full p-5 sm:p-8 shadow-2xl relative text-zinc-100 max-h-[90dvh] overflow-y-auto"
         >
           <div className="text-center mb-6">
-            <span className="text-[10px] font-mono font-black text-brand bg-red-50 px-2.5 py-1 rounded-full uppercase tracking-widest inline-block mb-2 animate-pulse">
+            <span className="text-[11px] font-bold text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1 rounded-full uppercase tracking-wider inline-block mb-2">
               Driver Onboarding Required
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-950 mt-1">
+            <h2 id="onboarding-title" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-100 mt-1">
               Connect Driver Profile
             </h2>
-            <p className="text-zinc-650 text-xs sm:text-sm mt-2 max-w-md mx-auto">
-              Hi <strong className="text-zinc-800 font-bold">{user.displayName || user.email}</strong>, let's configure your central Sim Racing telemetry handle and class rules.
+            <p className="text-zinc-400 text-xs sm:text-sm mt-2 max-w-md mx-auto leading-relaxed">
+              Hi <strong className="text-zinc-200 font-semibold">{user.displayName || user.email}</strong>, let&apos;s configure your central Sim Racing telemetry handle and class rules.
             </p>
           </div>
 
           <div className="space-y-5">
             {/* 1. Username Input with real-time validation */}
             <div>
-              <label className="block text-zinc-650 text-xs font-mono uppercase font-black tracking-wider mb-2">
-                Sim Racing Username <span className="text-red-500">*</span>
+              <label htmlFor="onboarding-username" className="block text-zinc-300 text-xs font-semibold uppercase tracking-wider mb-2">
+                Sim Racing Username <span className="text-red-400">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-2 text-zinc-400 font-mono text-sm">@</span>
+                <span className="absolute left-3.5 inset-y-0 flex items-center text-zinc-400 font-mono text-sm pointer-events-none">@</span>
                 <input
+                  id="onboarding-username"
                   type="text"
                   placeholder="e.g. Apex_Driver"
                   value={username}
@@ -107,39 +111,39 @@ export default function OnboardingModal({
                     const val = e.target.value.replace(/[^a-zA-Z0-9_\-]/g, "");
                     handleCheckUsername(val);
                   }}
-                  className={`w-full bg-zinc-50 text-zinc-950 pl-8 pr-12 py-2.5 md:py-2 border rounded font-semibold text-base md:text-sm min-h-[44px] md:min-h-0 focus:outline-none focus:ring-1 transition-all ${
+                  className={`w-full bg-zinc-950 text-zinc-100 pl-8 pr-11 py-2.5 border rounded-lg font-semibold text-base md:text-sm min-h-[44px] placeholder-zinc-500 focus:outline-none focus:ring-1 transition-all ${
                     usernameAvailable === true
-                      ? "border-emerald-500 focus:border-emerald-600 focus:ring-emerald-500"
+                      ? "border-emerald-500 focus:border-emerald-400 focus:ring-emerald-500"
                       : usernameAvailable === false
-                      ? "border-red-500 focus:border-red-600 focus:ring-red-500"
-                      : "border-zinc-250 focus:border-brand focus:ring-brand"
+                      ? "border-red-500 focus:border-red-400 focus:ring-red-500"
+                      : "border-zinc-700 focus:border-brand focus:ring-brand"
                   }`}
                 />
-                <div className="absolute right-3.5 top-2 flex items-center gap-1.5">
+                <div className="absolute right-3.5 inset-y-0 flex items-center gap-1.5 pointer-events-none">
                   {isCheckingUsername ? (
                     <RefreshCw className="w-4 h-4 animate-spin text-zinc-400" />
                   ) : usernameAvailable === true ? (
-                    <CheckCircle className="w-4 h-4 text-emerald-500" />
+                    <CheckCircle className="w-4 h-4 text-emerald-400" />
                   ) : usernameAvailable === false ? (
-                    <AlertTriangle className="w-4 h-4 text-red-500" />
+                    <AlertTriangle className="w-4 h-4 text-red-400" />
                   ) : null}
                 </div>
               </div>
 
               {/* Status explanation line */}
-              <span className="text-[10px] mt-1.5 block font-medium leading-normal">
+              <span className="text-xs mt-1.5 block font-medium leading-normal">
                 {username.trim().length === 0 ? (
-                  <span className="text-zinc-500 italic">Usernames can contain letters, numbers, underscores, and dashes.</span>
+                  <span className="text-zinc-400">Usernames can contain letters, numbers, underscores, and dashes.</span>
                 ) : username.trim().length < 3 ? (
-                  <span className="text-amber-600 font-bold">Username must be at least 3 characters long.</span>
+                  <span className="text-amber-300 font-semibold">Username must be at least 3 characters long.</span>
                 ) : isCheckingUsername ? (
-                  <span className="text-zinc-500">Checking registry database...</span>
+                  <span className="text-zinc-400">Checking registry database...</span>
                 ) : usernameAvailable === true ? (
-                  <span className="text-emerald-600 font-bold">✓ This handle is clear and authentic!</span>
+                  <span className="text-emerald-400 font-semibold">✓ This handle is clear and authentic!</span>
                 ) : usernameAvailable === false ? (
-                  <span className="text-red-500 font-black">✕ This handle is already registered by another driver.</span>
+                  <span className="text-red-400 font-semibold">✕ This handle is already registered by another driver.</span>
                 ) : (
-                  <span className="text-zinc-500 italic font-bold">Perfect fit.</span>
+                  <span className="text-zinc-400 font-semibold">Perfect fit.</span>
                 )}
               </span>
             </div>
@@ -147,13 +151,13 @@ export default function OnboardingModal({
             {/* 2. Pinned Series Cars Multi-Select Selector */}
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="block text-zinc-650 text-xs font-mono uppercase font-black tracking-wider">
+                <span className="block text-zinc-300 text-xs font-semibold uppercase tracking-wider">
                   Pinned Series Cars
-                </label>
-                <span className="text-[10px] text-zinc-450 font-semibold font-mono font-bold">OPTIONAL FILTER</span>
+                </span>
+                <span className="text-[11px] text-zinc-400 font-semibold uppercase tracking-wider">Optional Filter</span>
               </div>
-              <p className="text-xs text-zinc-500 leading-tight mb-3 font-medium">
-                Select your current racing series cars to automatically pin them. Checking the "Series Only" toggle in the Main Registry will filter the setup list only to these choices!
+              <p className="text-xs text-zinc-400 leading-relaxed mb-3">
+                Select your current racing series cars to pin them across setups and telemetry views.
               </p>
 
               <div className="space-y-3">
@@ -195,10 +199,10 @@ export default function OnboardingModal({
                     if (items.length === 0) return null;
 
                     return (
-                      <div key={groupName} className="bg-zinc-50 border border-zinc-200 rounded-lg p-3">
-                        <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500 mb-2 pb-1 border-b border-zinc-200">
+                      <div key={groupName} className="bg-zinc-950/60 border border-zinc-800 rounded-xl p-3">
+                        <h3 className="text-[11px] font-bold uppercase tracking-wider text-zinc-300 mb-2 pb-1.5 border-b border-zinc-800">
                           {groupName} ({items.length})
-                        </h4>
+                        </h3>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-sans">
                           {items.map(([carKey, carName]) => {
@@ -206,10 +210,10 @@ export default function OnboardingModal({
                             return (
                               <label
                                 key={carKey}
-                                className={`flex items-center gap-2 p-2 rounded border cursor-pointer select-none transition-all ${
+                                className={`flex items-center gap-2.5 p-2.5 min-h-[44px] rounded-lg border cursor-pointer select-none transition-all ${
                                   isChecked
-                                    ? "bg-red-50 border-red-200 text-red-700 font-bold"
-                                    : "bg-white border-zinc-200 hover:bg-zinc-100 text-zinc-800"
+                                    ? "bg-red-500/15 border-red-500/40 text-red-200 font-semibold"
+                                    : "bg-zinc-900 border-zinc-800 hover:bg-zinc-800 text-zinc-200"
                                 }`}
                               >
                                 <input
@@ -222,9 +226,9 @@ export default function OnboardingModal({
                                       setPinnedCars([...pinnedCars, carKey]);
                                     }
                                   }}
-                                  className="accent-brand w-3.5 h-3.5 cursor-pointer shrink-0"
+                                  className="accent-brand w-4 h-4 cursor-pointer shrink-0"
                                 />
-                                <span className="truncate pr-1 text-xs font-sans font-semibold" title={carName}>
+                                <span className="truncate pr-1 text-xs font-sans font-medium" title={carName}>
                                   {carName}
                                 </span>
                               </label>
@@ -239,11 +243,11 @@ export default function OnboardingModal({
             </div>
 
             {/* Onboarding buttons */}
-            <div className="pt-3 flex gap-3">
+            <div className="pt-3 flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
                 onClick={onDisconnect}
-                className="flex-1 bg-zinc-100 hover:bg-zinc-200 border border-zinc-250 text-zinc-700 font-bold py-2.5 rounded cursor-pointer text-xs uppercase tracking-wider font-mono text-center shadow-3xs"
+                className="flex-1 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-semibold py-2.5 px-4 min-h-[44px] rounded-lg cursor-pointer text-xs uppercase tracking-wider text-center transition-colors"
               >
                 Disconnect Profile
               </button>
@@ -256,7 +260,7 @@ export default function OnboardingModal({
                   username.trim().length < 3
                 }
                 onClick={handleSubmit}
-                className="flex-1 bg-red-600 hover:bg-red-750 disabled:opacity-50 disabled:hover:bg-red-600 text-white font-extrabold py-2.5 rounded cursor-pointer text-xs uppercase tracking-wider font-mono text-center flex items-center justify-center gap-2 shadow-md shadow-red-600/15 active:scale-95 select-none"
+                className="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:hover:bg-brand text-white font-bold py-2.5 px-4 min-h-[44px] rounded-lg cursor-pointer text-xs uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-md active:scale-95 select-none transition-colors"
               >
                 {isSubmitting ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin text-white" />
