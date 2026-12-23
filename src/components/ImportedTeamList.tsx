@@ -102,18 +102,18 @@ export default function ImportedTeamList({ carFilter, trackFilter, searchText, s
 
   const total = carFilter === "all" ? carRows.reduce((n, r) => n + r.count, 0) : setupRows.length;
   const badge = (
-    <span className="font-mono text-[9px] uppercase tracking-wider text-amber-300 bg-amber-500/15 font-black px-1.5 py-0.5 rounded border border-amber-500/30 shrink-0">
+    <span className="text-[10px] uppercase tracking-wider text-amber-300 bg-amber-500/15 font-bold px-1.5 py-0.5 rounded border border-amber-500/30 shrink-0">
       JaxTune
     </span>
   );
 
   return (
-    <div id="imported-team-list" className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-md">
+    <div id="imported-team-list" className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-md font-sans">
       <div className="px-3.5 py-2.5 bg-zinc-950 border-b border-zinc-800 flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-[10px] font-mono font-extrabold uppercase tracking-wider text-zinc-200 shrink-0">
-          <Layers className="w-3.5 h-3.5 text-red-500" /> JaxTune Library ({total.toLocaleString()})
+        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-100 shrink-0">
+          <Layers className="w-3.5 h-3.5 text-red-400" aria-hidden="true" /> JaxTune Library ({total.toLocaleString()})
         </span>
-        <span className="text-[9px] font-mono text-amber-400 truncate" title={manifest.source.label}>
+        <span className="text-[10px] text-amber-300 truncate tabular-nums" title={manifest.source.label}>
           {manifest.cars.length} Cars · {manifest.tracks.length} Tracks
         </span>
       </div>
@@ -121,7 +121,7 @@ export default function ImportedTeamList({ carFilter, trackFilter, searchText, s
       <div className="md:max-h-[420px] md:overflow-y-auto divide-y divide-zinc-800/80">
         {carFilter === "all" ? (
           carRows.length === 0 ? (
-            <div className="p-4 text-center text-zinc-400 text-xs font-mono">No JaxTune setups match current filters.</div>
+            <div className="p-4 text-center text-zinc-400 text-xs">No JaxTune setups match current filters.</div>
           ) : (
             carRows.map(({ entry, count, name }) => (
               <button
@@ -132,16 +132,16 @@ export default function ImportedTeamList({ carFilter, trackFilter, searchText, s
                   const slot = slotsFor(entry, track)[0] ?? "Q-ATTACK";
                   onSelect({ car: entry.appId, track, slot });
                 }}
-                className={`w-full text-left p-3 hover:bg-zinc-850 transition-all cursor-pointer flex items-center justify-between gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+                className={`w-full text-left p-3 min-h-[44px] hover:bg-zinc-800/70 transition-all cursor-pointer flex items-center justify-between gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   selected?.car === entry.appId ? "bg-red-950/30 border-l-4 border-red-500" : "bg-zinc-900/60"
                 }`}
               >
                 <span className="min-w-0">
                   <span className="block font-bold text-xs text-white truncate tracking-tight">
                     {name}
-                    {!entry.matched && <span className="text-zinc-500 font-semibold"> (external car)</span>}
+                    {!entry.matched && <span className="text-zinc-400 font-semibold"> (external car)</span>}
                   </span>
-                  <span className="block text-[10px] font-mono text-zinc-400 mt-0.5">
+                  <span className="block text-[11px] text-zinc-400 mt-0.5 tabular-nums">
                     {count} setups{trackFilter !== "all" ? ` at ${trackName(trackFilter)}` : ""} · {entry.cls}
                   </span>
                 </span>
@@ -150,11 +150,11 @@ export default function ImportedTeamList({ carFilter, trackFilter, searchText, s
             ))
           )
         ) : loadingCar ? (
-          <div className="p-6 flex items-center justify-center gap-2 text-xs font-mono text-zinc-400">
-            <Loader2 className="w-4 h-4 animate-spin text-red-500" /> Loading JaxTune setups…
+          <div className="p-6 flex items-center justify-center gap-2 text-xs text-zinc-300">
+            <Loader2 className="w-4 h-4 animate-spin text-red-400" aria-hidden="true" /> Loading JaxTune setups…
           </div>
         ) : setupRows.length === 0 ? (
-          <div className="p-4 text-center text-zinc-400 text-xs font-mono">No JaxTune setups match current filters.</div>
+          <div className="p-4 text-center text-zinc-400 text-xs">No JaxTune setups match current filters.</div>
         ) : (
           setupRows.map((s) => {
             const isActive = selected?.car === carFilter && selected.track === s.track && selected.slot === s.slot;
@@ -163,16 +163,16 @@ export default function ImportedTeamList({ carFilter, trackFilter, searchText, s
                 key={`${s.track}|${s.slot}`}
                 type="button"
                 onClick={() => onSelect({ car: carFilter, track: s.track, slot: s.slot })}
-                className={`w-full text-left p-3 hover:bg-zinc-850 transition-all cursor-pointer flex items-start justify-between gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+                className={`w-full text-left p-3 min-h-[44px] hover:bg-zinc-800/70 transition-all cursor-pointer flex items-start justify-between gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   isActive ? "bg-red-950/30 border-l-4 border-red-500" : "bg-zinc-900/60"
                 }`}
               >
                 <span className="min-w-0">
-                  <span className={`block font-bold text-xs truncate tracking-tight ${isActive ? "text-red-400 font-black" : "text-white"}`}>
+                  <span className={`block font-bold text-xs truncate tracking-tight ${isActive ? "text-red-300" : "text-white"}`}>
                     {carName(carFile?.appId ?? carFilter, carFile?.name ?? carFilter)}
                   </span>
-                  <span className="block text-[10px] font-semibold text-zinc-300 mt-0.5">{trackName(s.track)}</span>
-                  <span className="block text-[10px] font-mono text-zinc-400 mt-0.5">{SLOT_LABELS[s.slot]} · JaxTune PitWall Import</span>
+                  <span className="block text-[11px] font-semibold text-zinc-300 mt-0.5">{trackName(s.track)}</span>
+                  <span className="block text-[11px] text-zinc-400 mt-0.5">{SLOT_LABELS[s.slot]} · JaxTune PitWall Import</span>
                 </span>
                 {badge}
               </button>

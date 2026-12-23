@@ -1,5 +1,5 @@
-import React, { useState, Suspense, lazy } from "react";
-import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
+import React, { useState, useEffect, Suspense, lazy } from "react";
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
 import { MessageSquare, ExternalLink } from "lucide-react";
 import { SetupProvider, useSetups } from "./context/SetupContext";
 import { useAuth } from "./hooks/useAuth";
@@ -69,10 +69,10 @@ class RouteErrorBoundary extends React.Component<
 
 function PageLoadingFallback() {
   return (
-    <div className="flex-1 flex items-center justify-center min-h-[50vh]">
+    <div className="flex-1 flex items-center justify-center min-h-[50vh]" role="status" aria-live="polite">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
-        <span className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
+        <div className="w-8 h-8 border-2 border-red-400 border-t-transparent rounded-full animate-spin" aria-hidden="true" />
+        <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider">
           Loading telemetry...
         </span>
       </div>
@@ -80,20 +80,47 @@ function PageLoadingFallback() {
   );
 }
 
+function getPageTitle(pathname: string): string {
+  if (pathname === "/") return "Pitwall — Late Night Racing ACC Series";
+  if (pathname.startsWith("/series/round/")) return "Round Details — Pitwall";
+  if (pathname.startsWith("/series")) return "Series Calendar & Standings — Pitwall";
+  if (pathname.startsWith("/stats")) return "Pace & Race Stats — Pitwall";
+  if (pathname.startsWith("/drivers/")) return "Driver Profile — Pitwall";
+  if (pathname.startsWith("/me")) return "My Profile — Pitwall";
+  if (pathname.startsWith("/setups/community")) return "Community Tunes — Pitwall";
+  if (pathname.startsWith("/setups/jaxtune") || pathname.startsWith("/setups")) return "Jaxtune Setups — Pitwall";
+  if (pathname.startsWith("/lap-times")) return "ACC Lap Times Reference — Pitwall";
+  if (pathname.startsWith("/engineer")) return "AI Race Engineer — Pitwall";
+  if (pathname.startsWith("/admin")) return "Admin Console — Pitwall";
+  return "Pitwall — LNR ACC Series Companion";
+}
+
 function AppContent() {
+  const location = useLocation();
   const { user, needsOnboarding, logout, saveProfileData } = useAuth();
   const { showToast } = useSetups();
 
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
 
+  useEffect(() => {
+    document.title = getPageTitle(location.pathname);
+  }, [location.pathname]);
+
   return (
-    <div className="min-h-screen bg-zinc-950 font-sans text-zinc-100 flex flex-col antialiased selection:bg-red-500 selection:text-white">
+    <div className="min-h-screen min-h-dvh bg-zinc-950 font-sans text-zinc-100 flex flex-col antialiased selection:bg-brand selection:text-white">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-lg focus:bg-brand focus:text-white focus:font-bold focus:text-xs focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* Desktop Sticky Header Navigation */}
       <DesktopNav />
 
       {/* Main Page Route Area */}
-      <main className="flex-1 w-full max-w-full">
+      <main id="main-content" tabIndex={-1} className="flex-1 w-full max-w-full outline-none">
         <RouteErrorBoundary>
           <Suspense fallback={<PageLoadingFallback />}>
             <Routes>
@@ -118,31 +145,36 @@ function AppContent() {
       </main>
 
       {/* Global Footer */}
-      <footer className="bg-zinc-950 border-t border-zinc-900 py-6 px-4 sm:px-6 mb-16 lg:mb-0 text-center font-mono text-[10px] text-zinc-500 space-y-2">
+      <footer className="bg-zinc-950 border-t border-zinc-900 py-6 px-4 sm:px-6 mb-[calc(4rem+env(safe-area-inset-bottom,0px))] lg:mb-0 text-center text-xs text-zinc-400">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span>PITWALL COMPANION APP V2.0 · POWERED BY JAXTUNE</span>
-            <span>·</span>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+              Pitwall Companion v2.0 · Powered by Jaxtune
+            </span>
+            <span aria-hidden="true" className="text-zinc-600">·</span>
             <button
+              type="button"
               onClick={() => setIsGuideOpen(true)}
-              className="text-zinc-400 hover:text-white cursor-pointer underline"
+              className="text-zinc-200 hover:text-white cursor-pointer underline underline-offset-4 min-h-[44px] sm:min-h-0 px-2 py-1 text-xs font-medium"
             >
               ACC Tuning Manual
             </button>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <a
               href="https://discord.gg/SX2hjFAZj"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-[#7983F5] hover:text-[#5865F2] transition-colors"
+              className="flex items-center gap-1.5 text-[#9aa2ff] hover:text-[#b4baff] transition-colors min-h-[44px] sm:min-h-0 px-2 py-1 text-xs font-medium"
             >
-              <MessageSquare className="w-3.5 h-3.5" />
+              <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Late Night Racing Discord</span>
-              <ExternalLink className="w-2.5 h-2.5 opacity-60" />
+              <ExternalLink className="w-3 h-3 opacity-80" aria-hidden="true" />
             </a>
-            <span>CRAFTED FOR ACC & LATE NIGHT RACING</span>
+            <span className="text-[11px] uppercase tracking-wider text-zinc-400">
+              Crafted for ACC &amp; Late Night Racing
+            </span>
           </div>
         </div>
       </footer>

@@ -277,19 +277,19 @@ export default function AdminPage() {
       </div>
 
       {/* Driver Claims */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-white flex items-center gap-2">
-            <Shield className="w-4 h-4 text-amber-400" />
-            Pending Driver Identity Claims ({pendingClaims.length})
-          </h3>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
+            <Shield className="w-4 h-4 text-amber-400" aria-hidden="true" />
+            <span>Pending Driver Identity Claims ({pendingClaims.length})</span>
+          </h2>
           {isLoadingClaims && (
-            <span className="text-[10px] text-zinc-500 font-mono animate-pulse">Loading claims...</span>
+            <span className="text-xs text-zinc-400 animate-pulse">Loading claims...</span>
           )}
         </div>
 
         {pendingClaims.length === 0 ? (
-          <div className="p-8 text-center text-zinc-500 font-mono text-xs bg-zinc-950 rounded-xl">
+          <div className="p-8 text-center text-zinc-400 text-xs bg-zinc-950 rounded-xl">
             No pending driver claims to review. Competitor claims submitted from /me will appear here.
           </div>
         ) : (
@@ -297,34 +297,38 @@ export default function AdminPage() {
             {pendingClaims.map((claim) => (
               <div
                 key={claim.id}
-                className="p-3.5 bg-zinc-950 border border-zinc-800 rounded-xl flex items-center justify-between gap-4 font-mono text-xs"
+                className="p-3.5 bg-zinc-950 border border-zinc-800 rounded-xl flex items-center justify-between gap-4 text-xs"
               >
-                <div>
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-white text-sm">@{claim.driverName}</span>
-                    <span className="px-1.5 py-0.5 bg-zinc-800 text-zinc-400 rounded text-[9px] uppercase">
+                    <span className="px-2 py-0.5 bg-zinc-800 text-zinc-300 rounded text-[10px] uppercase font-medium">
                       ID: {claim.driverId}
                     </span>
                   </div>
-                  <span className="text-zinc-500 text-[10px] block mt-0.5">
+                  <span className="text-zinc-400 text-[11px] block mt-1 tabular-nums">
                     User: {claim.userEmail} · Created: {new Date(claim.createdAt).toLocaleDateString()}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
+                    type="button"
                     onClick={() => handleApprove(claim)}
-                    className="p-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-600/30 rounded-lg cursor-pointer transition-colors"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 rounded-lg cursor-pointer transition-colors"
                     title="Approve Claim"
+                    aria-label={`Approve claim for ${claim.driverName}`}
                   >
-                    <Check className="w-4 h-4" />
+                    <Check className="w-4 h-4" aria-hidden="true" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => handleReject(claim)}
-                    className="p-2 bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-600/30 rounded-lg cursor-pointer transition-colors"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 rounded-lg cursor-pointer transition-colors"
                     title="Reject Claim"
+                    aria-label={`Reject claim for ${claim.driverName}`}
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -334,18 +338,18 @@ export default function AdminPage() {
       </div>
 
       {/* Sync Runs History */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
-        <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-white flex items-center gap-2">
-          <History className="w-4 h-4 text-blue-400" />
-          Recent Sync Runs ({syncRuns.length})
-        </h3>
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
+          <History className="w-4 h-4 text-sky-400" aria-hidden="true" />
+          <span>Recent Sync Runs ({syncRuns.length})</span>
+        </h2>
 
         {syncRuns.length === 0 ? (
-          <div className="p-8 text-center text-zinc-500 font-mono text-xs bg-zinc-950 rounded-xl">
-            No sync runs recorded yet. Use "Sync Sheets Now" above or wait for the daily midnight cron trigger.
+          <div className="p-8 text-center text-zinc-400 text-xs bg-zinc-950 rounded-xl">
+            No sync runs recorded yet. Use &ldquo;Sync Sheets Now&rdquo; above or wait for the daily midnight cron trigger.
           </div>
         ) : (
-          <div className="space-y-2 font-mono text-xs">
+          <div className="space-y-2 text-xs tabular-nums">
             {syncRuns.map((run) => (
               <div
                 key={run.runId}
@@ -353,27 +357,27 @@ export default function AdminPage() {
               >
                 <div className="flex items-center gap-2.5">
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${
                       run.status === "success"
-                        ? "bg-emerald-950/60 border border-emerald-800 text-emerald-400"
+                        ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-300"
                         : run.status === "partial"
-                        ? "bg-amber-950/60 border border-amber-800 text-amber-400"
-                        : "bg-red-950/60 border border-red-800 text-red-400"
+                        ? "bg-amber-500/15 border border-amber-500/30 text-amber-300"
+                        : "bg-red-500/15 border border-red-500/30 text-red-300"
                     }`}
                   >
                     {run.status}
                   </span>
                   <div>
-                    <span className="text-zinc-300 font-bold text-xs block">
+                    <span className="text-zinc-200 font-bold text-xs block">
                       {run.seriesId || "lnr-acc-s18"}
                     </span>
-                    <span className="text-zinc-500 text-[10px]">
+                    <span className="text-zinc-400 text-[11px]">
                       {new Date(run.startedAt).toLocaleString()}
                     </span>
                   </div>
                 </div>
 
-                <div className="text-[11px] text-zinc-400 flex items-center gap-3">
+                <div className="text-xs text-zinc-300 flex flex-wrap items-center gap-3">
                   {run.roundsCount !== undefined && (
                     <span>{run.roundsCount} rounds</span>
                   )}
@@ -384,7 +388,7 @@ export default function AdminPage() {
                     <span>Skipped: {run.docsSkipped}</span>
                   )}
                   {run.changed !== undefined && (
-                    <span className="text-zinc-500">Changed: {run.changed ? "Yes" : "No"}</span>
+                    <span className="text-zinc-400">Changed: {run.changed ? "Yes" : "No"}</span>
                   )}
                 </div>
               </div>

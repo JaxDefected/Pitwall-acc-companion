@@ -153,8 +153,8 @@ export default function JaxtunePage() {
           {/* Quick Viewer Launch Banner */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-2.5 shadow-md text-left">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-mono font-extrabold text-red-500 uppercase tracking-widest flex items-center gap-1.5">
-                <Database className="w-3.5 h-3.5" />
+              <span className="text-[11px] font-bold text-red-400 uppercase tracking-wider flex items-center gap-1.5">
+                <Database className="w-3.5 h-3.5" aria-hidden="true" />
                 JaxTune Library Overview
               </span>
               {viewSource === "custom" && (
@@ -165,14 +165,14 @@ export default function JaxtunePage() {
                     if (setupId) navigate("/setups/jaxtune");
                     if (isMobile) setMobileView("inspection");
                   }}
-                  className="text-[10px] font-mono font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer"
+                  className="text-xs font-bold text-amber-300 hover:text-amber-200 underline cursor-pointer min-h-[44px] md:min-h-0"
                 >
                   View Library →
                 </button>
               )}
             </div>
-            <p className="text-xs text-zinc-400 leading-relaxed">
-              Full ACC setup library across <strong className="text-zinc-200">54 cars × 25 circuits</strong> (Qualli-Fast, Qualli-Safe, Race-Fast, Race-Safe, Wet, Mixed & Aggressive).
+            <p className="text-xs text-zinc-300 leading-relaxed">
+              Full ACC setup library across <strong className="text-zinc-100">54 cars × 25 circuits</strong> (Qualli-Fast, Qualli-Safe, Race-Fast, Race-Safe, Wet, Mixed &amp; Aggressive).
             </p>
             {isMobile && (
               <button
@@ -181,7 +181,7 @@ export default function JaxtunePage() {
                   setViewSource("library");
                   setMobileView("inspection");
                 }}
-                className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-mono font-bold uppercase tracking-wider cursor-pointer"
+                className="w-full py-2.5 min-h-[44px] bg-brand hover:bg-brand-hover text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 Open JaxTune Setup Viewer →
               </button>
@@ -201,16 +201,16 @@ export default function JaxtunePage() {
 
           {/* Cloud / Firebase Curated Setups */}
           <div className="space-y-3 pt-1">
-            <div className="flex items-center justify-between text-xs font-mono text-zinc-400 px-1">
+            <div className="flex items-center justify-between text-xs text-zinc-300 px-1">
               <span className="font-bold uppercase tracking-wider">
-                Cloud & Team Setups ({filteredSetups.length})
+                Cloud &amp; Team Setups ({filteredSetups.length})
               </span>
-              <span className="text-[10px] text-zinc-500">Firebase Synced</span>
+              <span className="text-[11px] text-zinc-400">Firebase Synced</span>
             </div>
 
             {filteredSetups.length === 0 ? (
-              <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 text-center text-zinc-400 space-y-3">
-                <p className="text-xs font-mono">No cloud team setups matched your filter parameters.</p>
+              <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 text-center text-zinc-300 space-y-3">
+                <p className="text-xs font-medium">No cloud team setups matched your filter parameters.</p>
                 {(searchText || carFilter !== "all" || trackFilter !== "all" || onlyPinnedCarsFilter) && (
                   <button
                     type="button"
@@ -220,7 +220,7 @@ export default function JaxtunePage() {
                       setTrackFilter("all");
                       setOnlyPinnedCarsFilter(false);
                     }}
-                    className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg text-xs font-mono font-bold uppercase tracking-wider cursor-pointer"
+                    className="px-4 py-2 min-h-[44px] md:min-h-[36px] bg-zinc-800 hover:bg-zinc-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
                     Clear Filters
                   </button>

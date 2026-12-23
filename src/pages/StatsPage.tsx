@@ -82,45 +82,48 @@ export default function StatsPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-white font-mono tracking-tight flex items-center gap-2">
-            <BarChart2 className="w-5 h-5 text-red-500" />
-            LNR DRIVER PACE & RACE LEADERBOARD
+          <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
+            <BarChart2 className="w-5 h-5 text-red-400 shrink-0" aria-hidden="true" />
+            <span>LNR Driver Pace &amp; Race Leaderboard</span>
           </h1>
-          <p className="text-xs text-zinc-400 mt-0.5">
-            Official pace metrics relative to ACC reference tiers, lap consistency, and season telemetry
+          <p className="text-xs text-zinc-400 mt-1">
+            Official pace metrics relative to ACC reference tiers, lap consistency, and season telemetry.
           </p>
         </div>
 
         {!user && (
           <button
+            type="button"
             onClick={login}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all shadow-md self-start sm:self-auto cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] bg-brand hover:bg-brand-hover text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-all shadow-md self-start sm:self-auto cursor-pointer"
           >
-            <LogIn className="w-3.5 h-3.5" />
+            <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Sign In for Full Telemetry</span>
           </button>
         )}
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row gap-3 items-center justify-between">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-2.5 w-4 h-4 text-zinc-500" />
+          <Search className="absolute left-3 inset-y-0 my-auto w-4 h-4 text-zinc-400 pointer-events-none" aria-hidden="true" />
           <input
-            type="text"
+            type="search"
+            aria-label="Search driver gamertag"
             placeholder="Search driver gamertag..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-zinc-950 border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-red-500"
+            className="w-full bg-zinc-950 border border-zinc-700 rounded-lg pl-9 pr-3 py-2 min-h-[44px] md:min-h-[38px] text-base md:text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-brand"
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <span className="text-xs font-mono text-zinc-500 uppercase">Class:</span>
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <label htmlFor="stats-class-filter" className="text-xs font-semibold text-zinc-300 uppercase shrink-0">Class:</label>
           <select
+            id="stats-class-filter"
             value={classFilter}
             onChange={(e) => setClassFilter(e.target.value)}
-            className="bg-zinc-950 border border-zinc-800 text-xs font-mono text-white rounded-lg px-3 py-2 focus:outline-none focus:border-red-500 cursor-pointer"
+            className="flex-1 sm:flex-none bg-zinc-950 border border-zinc-700 text-base md:text-xs text-white rounded-lg px-3 py-2 min-h-[44px] md:min-h-[38px] focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="all">All Classes</option>
             <option value="pro">GT3 Pro</option>
@@ -134,74 +137,95 @@ export default function StatsPage() {
       {processedDrivers.length > 0 ? (
         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
           <div className="overflow-x-auto">
-            <table className="w-full text-left font-mono text-xs">
-            <thead className="bg-zinc-950 text-zinc-400 uppercase text-[10px] tracking-wider border-b border-zinc-800">
+            <table className="w-full text-left text-xs">
+            <thead className="bg-zinc-950 text-zinc-300 uppercase text-[11px] tracking-wider border-b border-zinc-800">
               <tr>
-                <th
-                  onClick={() => handleSort("rank")}
-                  className="py-3 px-4 cursor-pointer hover:text-white"
-                >
-                  <span className="flex items-center gap-1">Pos <ArrowUpDown className="w-3 h-3" /></span>
+                <th scope="col" className="py-3 px-4">
+                  <button
+                    type="button"
+                    onClick={() => handleSort("rank")}
+                    className="flex items-center gap-1 hover:text-white cursor-pointer font-bold uppercase tracking-wider"
+                  >
+                    Pos <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                  </button>
                 </th>
-                <th
-                  onClick={() => handleSort("name")}
-                  className="py-3 px-4 cursor-pointer hover:text-white"
-                >
-                  <span className="flex items-center gap-1">Driver <ArrowUpDown className="w-3 h-3" /></span>
+                <th scope="col" className="py-3 px-4">
+                  <button
+                    type="button"
+                    onClick={() => handleSort("name")}
+                    className="flex items-center gap-1 hover:text-white cursor-pointer font-bold uppercase tracking-wider"
+                  >
+                    Driver <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                  </button>
                 </th>
-                <th className="py-3 px-4">Class</th>
-                <th
-                  onClick={() => handleSort("pace")}
-                  className="py-3 px-4 cursor-pointer hover:text-white"
-                >
-                  <span className="flex items-center gap-1">Headline Pace <ArrowUpDown className="w-3 h-3" /></span>
+                <th scope="col" className="py-3 px-4 font-bold">Class</th>
+                <th scope="col" className="py-3 px-4">
+                  <button
+                    type="button"
+                    onClick={() => handleSort("pace")}
+                    className="flex items-center gap-1 hover:text-white cursor-pointer font-bold uppercase tracking-wider"
+                  >
+                    Headline Pace <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                  </button>
                 </th>
 
                 {user ? (
                   <>
-                    <th className="py-3 px-4 text-center">Races</th>
-                    <th
-                      onClick={() => handleSort("wins")}
-                      className="py-3 px-4 text-center cursor-pointer hover:text-white"
-                    >
-                      <span className="flex items-center justify-center gap-1">Wins <ArrowUpDown className="w-3 h-3" /></span>
+                    <th scope="col" className="py-3 px-4 text-center font-bold">Races</th>
+                    <th scope="col" className="py-3 px-4 text-center">
+                      <button
+                        type="button"
+                        onClick={() => handleSort("wins")}
+                        className="inline-flex items-center justify-center gap-1 hover:text-white cursor-pointer font-bold uppercase tracking-wider"
+                      >
+                        Wins <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                      </button>
                     </th>
-                    <th
-                      onClick={() => handleSort("consistency")}
-                      className="py-3 px-4 text-center cursor-pointer hover:text-white"
-                    >
-                      <span className="flex items-center justify-center gap-1">Consistency <ArrowUpDown className="w-3 h-3" /></span>
+                    <th scope="col" className="py-3 px-4 text-center">
+                      <button
+                        type="button"
+                        onClick={() => handleSort("consistency")}
+                        className="inline-flex items-center justify-center gap-1 hover:text-white cursor-pointer font-bold uppercase tracking-wider"
+                      >
+                        Consistency <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                      </button>
                     </th>
-                    <th
-                      onClick={() => handleSort("avgFinish")}
-                      className="py-3 px-4 text-center cursor-pointer hover:text-white"
-                    >
-                      <span className="flex items-center justify-center gap-1">Avg Pos <ArrowUpDown className="w-3 h-3" /></span>
+                    <th scope="col" className="py-3 px-4 text-center">
+                      <button
+                        type="button"
+                        onClick={() => handleSort("avgFinish")}
+                        className="inline-flex items-center justify-center gap-1 hover:text-white cursor-pointer font-bold uppercase tracking-wider"
+                      >
+                        Avg Pos <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                      </button>
                     </th>
-                    <th
-                      onClick={() => handleSort("points")}
-                      className="py-3 px-4 text-right cursor-pointer hover:text-white"
-                    >
-                      <span className="flex items-center justify-end gap-1">Points <ArrowUpDown className="w-3 h-3" /></span>
+                    <th scope="col" className="py-3 px-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => handleSort("points")}
+                        className="inline-flex items-center justify-end gap-1 hover:text-white cursor-pointer font-bold uppercase tracking-wider"
+                      >
+                        Points <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
+                      </button>
                     </th>
                   </>
                 ) : (
-                  <th className="py-3 px-4 text-zinc-500">
+                  <th scope="col" className="py-3 px-4 text-zinc-400 font-semibold">
                     <span className="flex items-center gap-1">
-                      <Lock className="w-3 h-3" /> Full Breakdown (Sign in)
+                      <Lock className="w-3 h-3" aria-hidden="true" /> Full Breakdown (Sign in)
                     </span>
                   </th>
                 )}
-                <th className="py-3 px-4 text-right">Profile</th>
+                <th scope="col" className="py-3 px-4 text-right font-bold">Profile</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-zinc-800 tabular-nums">
               {processedDrivers.map((d, index) => {
                 const tierClass = getTierColor(d.overallPace.tier);
 
                 return (
-                  <tr key={d.id} className="hover:bg-zinc-850/60 transition-colors">
-                    <td className="py-3 px-4 font-bold text-zinc-400">
+                  <tr key={d.id} className="hover:bg-zinc-800/60 transition-colors">
+                    <td className="py-3 px-4 font-bold text-zinc-300">
                       #{index + 1}
                     </td>
 
@@ -212,11 +236,11 @@ export default function StatsPage() {
                       >
                         @{d.name}
                       </Link>
-                      <span className="text-[10px] text-zinc-500">{d.car}</span>
+                      <span className="text-[11px] text-zinc-400">{d.car}</span>
                     </td>
 
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 bg-zinc-950 border border-zinc-800 rounded text-[10px] uppercase font-bold text-zinc-300">
+                      <span className="px-2 py-0.5 bg-zinc-950 border border-zinc-800 rounded text-[11px] uppercase font-bold text-zinc-200">
                         {d.class.toUpperCase()}
                       </span>
                     </td>
@@ -229,24 +253,24 @@ export default function StatsPage() {
 
                     {user ? (
                       <>
-                        <td className="py-3 px-4 text-center text-zinc-300">
+                        <td className="py-3 px-4 text-center text-zinc-200">
                           {d.seasonRecord.races}
                         </td>
-                        <td className="py-3 px-4 text-center text-amber-400 font-bold">
+                        <td className="py-3 px-4 text-center text-amber-300 font-bold">
                           {d.seasonRecord.wins}
                         </td>
-                        <td className="py-3 px-4 text-center text-emerald-400 font-bold">
+                        <td className="py-3 px-4 text-center text-emerald-300 font-bold">
                           {d.overallPace.consistency}%
                         </td>
-                        <td className="py-3 px-4 text-center text-zinc-300 font-bold">
+                        <td className="py-3 px-4 text-center text-zinc-200 font-bold">
                           {d.seasonRecord.avgFinish.toFixed(1)}
                         </td>
-                        <td className="py-3 px-4 text-right font-black text-red-500 text-sm">
+                        <td className="py-3 px-4 text-right font-extrabold text-red-400 text-sm">
                           {d.seasonRecord.points}
                         </td>
                       </>
                     ) : (
-                      <td className="py-3 px-4 text-zinc-600 text-xs italic">
+                      <td className="py-3 px-4 text-zinc-400 text-xs italic">
                         Sign in to view telemetry metrics
                       </td>
                     )}
@@ -254,9 +278,9 @@ export default function StatsPage() {
                     <td className="py-3 px-4 text-right">
                       <Link
                         to={`/drivers/${d.id}`}
-                        className="inline-flex items-center gap-1 text-[11px] text-red-500 hover:text-red-400 font-bold"
+                        className="inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300 font-semibold"
                       >
-                        Profile <ChevronRight className="w-3.5 h-3.5" />
+                        Profile <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </Link>
                     </td>
                   </tr>
@@ -267,20 +291,21 @@ export default function StatsPage() {
           </div>
         </div>
       ) : (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-10 text-center space-y-2.5">
-          <BarChart2 className="w-8 h-8 text-zinc-600 mx-auto" />
-          <h3 className="text-sm font-mono font-bold text-white uppercase tracking-wider">
+        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 sm:p-10 text-center space-y-2.5">
+          <BarChart2 className="w-8 h-8 text-zinc-400 mx-auto" aria-hidden="true" />
+          <h2 className="text-sm font-bold text-white uppercase tracking-wider">
             {loading ? "Loading Driver Telemetry..." : "Driver Stats & Pace Awaiting Results Sheet"}
-          </h3>
-          <p className="text-xs text-zinc-400 font-mono max-w-lg mx-auto leading-relaxed">
+          </h2>
+          <p className="text-xs text-zinc-400 max-w-lg mx-auto leading-relaxed">
             The active LNR Google Calendar only supplies race dates, tracks, and series. Once an ACC driver results or pace spreadsheet is connected, verified competitor stats and lap telemetry will appear here.
           </p>
           <div className="pt-2">
             <Link
               to="/series"
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-zinc-950 hover:bg-zinc-850 border border-zinc-800 rounded-lg text-xs font-mono font-bold text-red-400 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded-lg text-xs font-semibold text-red-400 transition-colors"
             >
-              View Live ACC Race Schedule <ChevronRight className="w-3.5 h-3.5" />
+              <span>View Live ACC Race Schedule</span>
+              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>

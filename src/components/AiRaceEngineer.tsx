@@ -232,87 +232,93 @@ export default function AiRaceEngineer({ activeSetup, parsedSetupData }: AiRaceE
 
   // ─── Segmented button style helper ───
   const segBtn = (isActive: boolean) =>
-    `flex-1 min-w-[80px] py-2.5 rounded text-xs font-mono font-bold uppercase tracking-wide transition-all cursor-pointer flex items-center justify-center min-h-[44px] md:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+    `flex-1 min-w-[80px] py-2.5 px-3 rounded-lg text-xs font-sans font-bold uppercase tracking-wide transition-all cursor-pointer flex items-center justify-center min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
       isActive
-        ? "bg-zinc-800 text-emerald-400 border border-zinc-700 shadow-sm font-extrabold"
-        : "text-zinc-500 hover:text-zinc-300"
+        ? "bg-zinc-800 text-emerald-300 border border-zinc-700 shadow-sm"
+        : "text-zinc-400 hover:text-zinc-100"
     }`;
 
   // ─── Full-width list button style helper ───
   const listBtn = (isActive: boolean) =>
-    `w-full py-2.5 px-3 rounded text-xs font-mono font-bold text-left transition-all cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+    `w-full py-2.5 px-3 rounded-lg text-xs font-sans font-semibold text-left transition-all cursor-pointer min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
       isActive
-        ? "bg-zinc-800 text-emerald-400 border border-zinc-700"
-        : "text-zinc-500 hover:text-zinc-300"
+        ? "bg-zinc-800 text-emerald-300 border border-zinc-700"
+        : "text-zinc-300 hover:text-white"
     }`;
 
   return (
-    <div className="bg-zinc-950 border border-zinc-800 shadow-xl rounded-xl overflow-hidden font-sans flex flex-col h-[650px] max-h-[80vh]">
+    <div className="bg-zinc-900 border border-zinc-800 shadow-xl rounded-xl overflow-hidden font-sans flex flex-col min-h-[500px] md:h-[680px] md:max-h-[82vh]">
 
       {/* ── Sticky Header ── */}
-      <div className="bg-zinc-900/90 border-b border-zinc-800/80 backdrop-blur px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between z-10 shrink-0">
+      <div className="bg-zinc-950/80 border-b border-zinc-800 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 z-10 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-red-500/10 rounded-lg border border-red-500/20 text-red-500">
-            <Cpu className="w-5 h-5 animate-pulse" />
+          <div className="p-2 bg-red-500/15 rounded-lg border border-red-500/25 text-red-400">
+            <Cpu className="w-5 h-5" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-xs sm:text-sm font-extrabold uppercase font-mono tracking-wider text-white">
-              🔧 Virtual AI Race Engineer
-            </h3>
-            <p className="text-zinc-400 text-[10px] sm:text-xs font-mono uppercase tracking-widest mt-0.5">
-              Setup Diagnostics & Handling Advice
+            <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-100">
+              Virtual AI Race Engineer
+            </h2>
+            <p className="text-zinc-400 text-xs mt-0.5">
+              Setup Diagnostics &amp; Handling Advice
             </p>
           </div>
         </div>
 
         {/* Status Indicator */}
         {activeSetup ? (
-          <div className="flex items-center gap-2 bg-emerald-500/5 border border-emerald-500/20 px-2 sm:px-3 py-1.5 rounded-full">
-            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-            <span className="text-[10px] font-mono text-emerald-400 uppercase font-black tracking-widest max-w-[100px] sm:max-w-[150px] truncate">
+          <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1.5 rounded-full">
+            <div className="w-2 h-2 bg-emerald-400 rounded-full" aria-hidden="true" />
+            <span className="text-[11px] text-emerald-300 uppercase font-bold tracking-wider max-w-[160px] sm:max-w-[220px] truncate">
               {ACC_CARS[activeSetup.car]?.split(" ")[0] || activeSetup.car} — {ACC_TRACKS[activeSetup.track] || activeSetup.track}
             </span>
-            <span className="hidden sm:inline text-[10px] font-mono text-zinc-500 px-1 border border-zinc-800 rounded">SETUP LOADED</span>
+            <span className="hidden sm:inline text-[10px] text-zinc-300 px-1.5 py-0.5 border border-zinc-700 rounded font-semibold">LOADED</span>
           </div>
         ) : (
-          <div className="flex items-center gap-2 bg-amber-500/5 border border-amber-500/20 px-2 sm:px-3 py-1.5 rounded-full">
-            <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
-            <span className="text-[10px] font-mono text-amber-400 uppercase font-black tracking-widest">No setup loaded</span>
+          <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/25 px-3 py-1.5 rounded-full">
+            <div className="w-2 h-2 bg-amber-400 rounded-full" aria-hidden="true" />
+            <span className="text-[11px] text-amber-300 uppercase font-bold tracking-wider">No setup loaded</span>
           </div>
         )}
       </div>
 
       {/* ── No setup warning banner ── */}
       {!activeSetup && (
-        <div className="bg-amber-500/5 border-b border-amber-500/10 px-4 py-2 text-xs font-medium text-amber-300 flex items-center gap-2 shrink-0">
-          <Info className="w-4 h-4 text-amber-400 shrink-0" />
-          <span>No setup loaded — load a setup from the Garage tab for contextual engineering advice.</span>
+        <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2.5 text-xs font-medium text-amber-200 flex items-center gap-2 shrink-0">
+          <Info className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+          <span>No setup loaded — choose one from the selector above or open a setup from Jaxtune / Community for tailored advice.</span>
         </div>
       )}
 
       {/* ── Mode Toggle Bar ── */}
-      <div className="bg-zinc-900/60 border-b border-zinc-800/60 px-4 sm:px-5 py-3 shrink-0">
-        <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-lg gap-1 max-w-sm">
+      <div className="bg-zinc-950/50 border-b border-zinc-800 px-4 sm:px-5 py-3 shrink-0">
+        <div className="flex bg-zinc-950 border border-zinc-800 p-1 rounded-lg gap-1 max-w-sm" role="tablist" aria-label="Engineer modes">
           <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "local"}
             onClick={() => setMode("local")}
-            className={`flex-1 py-2 rounded text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 min-h-[36px] ${
+            className={`flex-1 py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 min-h-[44px] md:min-h-[38px] ${
               mode === "local"
-                ? "bg-zinc-800 text-emerald-400 border border-zinc-700 shadow-sm font-extrabold"
-                : "text-zinc-500 hover:text-zinc-300"
+                ? "bg-zinc-800 text-emerald-300 border border-zinc-700 shadow-sm"
+                : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <Wrench className="w-3 h-3" />
+            <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
             Diagnosis Tool
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "chat"}
             onClick={() => setMode("chat")}
-            className={`flex-1 py-2 rounded text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest transition-all cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 min-h-[36px] ${
+            className={`flex-1 py-2 px-3 rounded-md text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 min-h-[44px] md:min-h-[38px] ${
               mode === "chat"
-                ? "bg-zinc-800 text-emerald-400 border border-zinc-700 shadow-sm font-extrabold"
-                : "text-zinc-500 hover:text-zinc-300"
+                ? "bg-zinc-800 text-emerald-300 border border-zinc-700 shadow-sm"
+                : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <Sparkles className="w-3 h-3" />
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             AI Chat
           </button>
         </div>
@@ -476,15 +482,16 @@ export default function AiRaceEngineer({ activeSetup, parsedSetupData }: AiRaceE
             <div className="space-y-4 animate-fade-in">
               {/* Title */}
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <h4 className="text-[10px] font-mono font-extrabold uppercase tracking-widest text-emerald-400 flex items-center gap-2">
-                  <Wrench className="w-3 h-3" />
+                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                  <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
                   {localResult.title}
                 </h4>
                 <button
+                  type="button"
                   onClick={handleReset}
-                  className="text-[10px] font-mono text-zinc-500 hover:text-white uppercase tracking-widest flex items-center gap-1 cursor-pointer focus-visible:outline-none transition-colors"
+                  className="text-xs text-zinc-300 hover:text-white uppercase tracking-wider flex items-center gap-1.5 px-2.5 py-1.5 min-h-[44px] md:min-h-0 rounded-lg cursor-pointer focus-visible:outline-none transition-colors"
                 >
-                  <RefreshCw className="w-2.5 h-2.5" />
+                  <RefreshCw className="w-3 h-3" aria-hidden="true" />
                   New Query
                 </button>
               </div>
@@ -585,7 +592,7 @@ export default function AiRaceEngineer({ activeSetup, parsedSetupData }: AiRaceE
               )}
 
               {/* Footer disclaimer */}
-              <p className="text-[10px] font-mono text-zinc-600 text-center">
+              <p className="text-xs text-zinc-400 text-center">
                 Always adjust in small increments (1–2 clicks) and run 3 consistent laps before evaluating.
               </p>
             </div>
@@ -594,9 +601,9 @@ export default function AiRaceEngineer({ activeSetup, parsedSetupData }: AiRaceE
           {/* Empty state */}
           {!issueType && (
             <div className="flex flex-col items-center justify-center h-40 gap-3 text-center">
-              <Cpu className="w-8 h-8 text-zinc-700" />
-              <p className="text-xs text-zinc-500 font-mono">Select a handling issue above to get engineering advice.</p>
-              <p className="text-[10px] text-zinc-600 font-mono">No API required — all responses are local.</p>
+              <Cpu className="w-8 h-8 text-zinc-600" aria-hidden="true" />
+              <p className="text-xs text-zinc-300 font-medium">Select a handling issue above to get engineering advice.</p>
+              <p className="text-xs text-zinc-400">No API required — all responses are local.</p>
             </div>
           )}
         </div>
@@ -613,7 +620,7 @@ export default function AiRaceEngineer({ activeSetup, parsedSetupData }: AiRaceE
                 className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
               >
                 {/* Meta label */}
-                <div className={`flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest font-bold mb-1.5 ${msg.role === "user" ? "text-zinc-500" : "text-emerald-400"}`}>
+                <div className={`flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-bold mb-1.5 ${msg.role === "user" ? "text-zinc-400" : "text-emerald-400"}`}>
                   {msg.role === "user" ? (
                     <>
                       <span>Driver</span>
@@ -725,16 +732,16 @@ export default function AiRaceEngineer({ activeSetup, parsedSetupData }: AiRaceE
               <button
                 type="submit"
                 disabled={!input.trim() || isStreaming}
-                className="p-2 bg-white hover:bg-zinc-200 text-zinc-950 rounded-lg hover:scale-[1.03] transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer flex items-center justify-center self-end mb-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 active:scale-[0.98]"
+                className="p-2 min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] bg-white hover:bg-zinc-200 text-zinc-950 rounded-lg hover:scale-[1.03] transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer flex items-center justify-center self-end mb-0.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 active:scale-[0.98]"
                 aria-label="Send message to AI Race Engineer"
               >
                 <Send className="w-3.5 h-3.5" />
               </button>
             </form>
 
-            <div className="flex justify-between items-center text-[10px] font-mono text-zinc-600 px-1">
+            <div className="flex justify-between items-center text-[11px] text-zinc-400 px-1">
               <span>Always adjust in small increments (1-2 clicks) and test for 3 laps.</span>
-              <span>{input.length} / 1000</span>
+              <span className="tabular-nums">{input.length} / 1000</span>
             </div>
           </div>
         </>

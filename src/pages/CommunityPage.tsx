@@ -215,43 +215,59 @@ export default function CommunityPage() {
           }`}
         >
           {/* Community Secondary Tabs */}
-          <div className="flex bg-zinc-900 border border-zinc-800 p-1 rounded-xl gap-1 text-xs font-mono font-bold uppercase tracking-wider overflow-x-auto scrollbar-none">
-            <button
-              onClick={() => setActiveTab("shared")}
-              className={`flex-1 py-2 px-3 rounded-lg transition-all whitespace-nowrap min-h-[40px] cursor-pointer ${
-                activeTab === "shared"
-                  ? "bg-zinc-800 text-red-500 font-black shadow-sm"
-                  : "text-zinc-400 hover:text-white"
-              }`}
+          <div className="flex items-stretch bg-zinc-900 border border-zinc-800 p-1 rounded-xl gap-1 text-xs font-sans font-bold uppercase tracking-wider overflow-x-auto scrollbar-none">
+            <div
+              role="tablist"
+              aria-label="Community setup collections"
+              className="flex flex-1 gap-1 min-w-0"
             >
-              Shared ({filteredSharedSetups.length})
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "shared"}
+                onClick={() => setActiveTab("shared")}
+                className={`flex-1 py-2 px-3 rounded-lg transition-all whitespace-nowrap min-h-[44px] md:min-h-[40px] cursor-pointer ${
+                  activeTab === "shared"
+                    ? "bg-zinc-800 text-red-400 shadow-sm border border-zinc-700"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                Shared ({filteredSharedSetups.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "mytunes"}
+                onClick={() => setActiveTab("mytunes")}
+                className={`flex-1 py-2 px-3 rounded-lg transition-all whitespace-nowrap min-h-[44px] md:min-h-[40px] cursor-pointer ${
+                  activeTab === "mytunes"
+                    ? "bg-zinc-800 text-red-400 shadow-sm border border-zinc-700"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                My Tunes ({filteredMyTunes.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "github"}
+                onClick={() => setActiveTab("github")}
+                className={`flex-1 py-2 px-3 rounded-lg transition-all whitespace-nowrap min-h-[44px] md:min-h-[40px] cursor-pointer flex items-center justify-center gap-1.5 ${
+                  activeTab === "github"
+                    ? "bg-zinc-800 text-red-400 shadow-sm border border-zinc-700"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                <Github className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>GitHub</span>
+              </button>
+            </div>
             <button
-              onClick={() => setActiveTab("mytunes")}
-              className={`flex-1 py-2 px-3 rounded-lg transition-all whitespace-nowrap min-h-[40px] cursor-pointer ${
-                activeTab === "mytunes"
-                  ? "bg-zinc-800 text-red-500 font-black shadow-sm"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              My Tunes ({filteredMyTunes.length})
-            </button>
-            <button
-              onClick={() => setActiveTab("github")}
-              className={`flex-1 py-2 px-3 rounded-lg transition-all whitespace-nowrap min-h-[40px] cursor-pointer flex items-center justify-center gap-1 ${
-                activeTab === "github"
-                  ? "bg-zinc-800 text-red-500 font-black shadow-sm"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              <Github className="w-3.5 h-3.5" />
-              <span>GitHub</span>
-            </button>
-            <button
+              type="button"
               onClick={() => setIsUploaderOpen(true)}
-              className="py-2 px-3 rounded-lg transition-all whitespace-nowrap min-h-[40px] bg-red-600/10 hover:bg-red-600/20 text-red-400 border border-red-500/30 cursor-pointer flex items-center gap-1"
+              className="py-2 px-3 rounded-lg transition-all whitespace-nowrap min-h-[44px] md:min-h-[40px] bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 cursor-pointer flex items-center gap-1.5 shrink-0"
             >
-              <Upload className="w-3.5 h-3.5" />
+              <Upload className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Upload</span>
             </button>
           </div>
@@ -305,46 +321,53 @@ export default function CommunityPage() {
           {activeTab === "mytunes" && (
             <div className="space-y-2.5">
               {!user ? (
-                <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-8 text-center text-zinc-400 space-y-2">
-                  <p className="text-xs font-mono">Sign in to view and save your personal tuned variants.</p>
+                <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-8 text-center text-zinc-300 space-y-2">
+                  <p className="text-xs font-medium">Sign in to view and save your personal tuned variants.</p>
                 </div>
               ) : filteredMyTunes.length === 0 ? (
-                <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-8 text-center text-zinc-400 space-y-2">
-                  <Wrench className="w-8 h-8 mx-auto text-zinc-600 mb-2" />
-                  <p className="text-xs font-mono">No custom tuned variants saved yet.</p>
-                  <p className="text-[10px] text-zinc-500">
-                    Open any setup in the inspector, click "Tune Parameters", modify values, and click "Save Variant".
+                <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-8 text-center text-zinc-300 space-y-2">
+                  <Wrench className="w-8 h-8 mx-auto text-zinc-500 mb-2" aria-hidden="true" />
+                  <p className="text-xs font-semibold">No custom tuned variants saved yet.</p>
+                  <p className="text-xs text-zinc-400">
+                    Open any setup in the inspector, click &ldquo;Tune Parameters&rdquo;, modify values, and click &ldquo;Save Variant&rdquo;.
                   </p>
                 </div>
               ) : (
                 filteredMyTunes.map((tune) => (
-                  <div
+                  <article
                     key={tune.id}
-                    onClick={() => handleSelectTune(tune)}
-                    className="p-3.5 bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 rounded-xl transition-all cursor-pointer text-left relative group"
+                    className="p-3.5 bg-zinc-900 hover:bg-zinc-800/70 border border-zinc-800 rounded-xl transition-all text-left relative group"
                   >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-[10px] font-mono font-bold text-amber-500 uppercase tracking-wider">
-                        {ACC_CARS[tune.car]?.split(" ")[0] || tune.car} · {ACC_TRACKS[tune.track] || tune.track}
-                      </span>
+                    <div className="flex items-start justify-between gap-2 mb-1">
                       <button
+                        type="button"
+                        onClick={() => handleSelectTune(tune)}
+                        className="flex-1 min-w-0 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded"
+                      >
+                        <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider block truncate">
+                          {ACC_CARS[tune.car]?.split(" ")[0] || tune.car} · {ACC_TRACKS[tune.track] || tune.track}
+                        </span>
+                        <h4 className="text-sm font-bold text-zinc-100 tracking-tight mt-0.5 truncate">
+                          {tune.versionNote || "Tuned Variant"}
+                        </h4>
+                        <span className="text-[11px] text-zinc-400 mt-1 block tabular-nums">
+                          Saved {new Date(tune.createdAt).toLocaleDateString()}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           deleteTunedSetup(tune.id);
                         }}
-                        className="opacity-0 group-hover:opacity-100 p-1 text-zinc-500 hover:text-red-400"
+                        className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] flex items-center justify-center text-zinc-400 hover:text-red-400 hover:bg-red-500/15 rounded-lg transition-all cursor-pointer shrink-0"
                         title="Delete variant"
+                        aria-label={`Delete tuned variant ${tune.versionNote || "Tuned Variant"}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
-                    <h4 className="text-sm font-bold text-white tracking-tight">
-                      {tune.versionNote || "Tuned Variant"}
-                    </h4>
-                    <span className="text-[10px] font-mono text-zinc-500 mt-1 block">
-                      Saved {new Date(tune.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
+                  </article>
                 ))
               )}
             </div>
@@ -352,37 +375,39 @@ export default function CommunityPage() {
 
           {/* Tab 3: GitHub Sync */}
           {activeTab === "github" && (
-            <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-4 text-left">
-              <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
-                  <Github className="w-4 h-4 text-zinc-400" />
+            <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-4 text-left font-sans">
+              <div className="flex items-center justify-between pb-2.5 border-b border-zinc-800">
+                <span className="text-xs font-bold uppercase tracking-wider text-zinc-100 flex items-center gap-1.5">
+                  <Github className="w-4 h-4 text-zinc-300" aria-hidden="true" />
                   GitHub Repository Syncer
                 </span>
-                <span className="text-[10px] font-mono text-zinc-500">
+                <span className="text-[11px] text-zinc-400 tabular-nums">
                   {githubTree.length} files scanned
                 </span>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <input
                   type="text"
+                  aria-label="GitHub owner and repository"
                   placeholder="owner/repo (e.g. jaxtune/ACC_Setups)"
                   value={githubRepo}
                   onChange={(e) => setGithubRepo(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-red-500 focus:outline-none"
+                  className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2.5 min-h-[44px] md:min-h-[38px] text-base md:text-xs text-zinc-100 placeholder-zinc-500 focus:border-brand focus:outline-none"
                 />
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
+                    aria-label="GitHub branch"
                     placeholder="Branch (default: main)"
                     value={githubBranch}
                     onChange={(e) => setGithubBranch(e.target.value)}
-                    className="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-red-500 focus:outline-none"
+                    className="flex-1 bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2.5 min-h-[44px] md:min-h-[38px] text-base md:text-xs text-zinc-100 placeholder-zinc-500 focus:border-brand focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => handleScanGithubRepo()}
-                    className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                    className="px-4 py-2.5 min-h-[44px] md:min-h-[38px] bg-brand hover:bg-brand-hover text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
                   >
                     Scan Repo
                   </button>
@@ -390,35 +415,36 @@ export default function CommunityPage() {
               </div>
 
               {githubError && (
-                <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 text-xs rounded-lg font-mono">
+                <div role="alert" className="p-3 bg-red-500/15 border border-red-500/30 text-red-300 text-xs rounded-lg">
                   {githubError}
                 </div>
               )}
 
               {/* GitHub Matching Files List */}
               {githubMatches.length > 0 && (
-                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                  <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest block font-bold">
-                    Matching Setup Files ({githubMatches.length}):
+                <div className="space-y-2 md:max-h-60 md:overflow-y-auto pr-1">
+                  <span className="text-[11px] text-zinc-300 uppercase tracking-wider block font-bold">
+                    Matching Setup Files ({githubMatches.length})
                   </span>
                   {githubMatches.map((item) => (
-                    <div
+                    <button
+                      type="button"
                       key={item.path}
                       onClick={() => handleImportGithubSetup(item.path, true)}
-                      className="p-2.5 bg-zinc-950 hover:bg-zinc-850 border border-zinc-800 rounded-lg flex items-center justify-between text-xs cursor-pointer transition-colors"
+                      className="w-full p-3 min-h-[44px] bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded-lg flex items-center justify-between text-xs cursor-pointer transition-colors text-left"
                     >
                       <div className="min-w-0 pr-2">
-                        <span className="font-mono font-bold text-white truncate block">
+                        <span className="font-semibold text-zinc-100 truncate block">
                           {item.fileName}
                         </span>
-                        <span className="text-[10px] font-mono text-zinc-500">
+                        <span className="text-[11px] text-zinc-400">
                           {ACC_CARS[item.carKey]?.split(" ")[0]} · {ACC_TRACKS[item.trackKey]}
                         </span>
                       </div>
-                      <span className="text-[10px] font-mono text-red-500 font-bold shrink-0">
+                      <span className="text-[11px] text-red-400 font-bold shrink-0">
                         Inspect →
                       </span>
-                    </div>
+                    </button>
                   ))}
                 </div>
               )}

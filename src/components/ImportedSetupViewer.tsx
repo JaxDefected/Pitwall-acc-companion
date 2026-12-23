@@ -92,7 +92,7 @@ const fmtLap = (secs: number) => {
 function ValueCell({ dv, carId }: { dv: DecodedValue; carId: string }) {
   const click = <span className="text-[10px] font-bold text-zinc-400 ml-1">[{dv.click}]</span>;
   const badge = (text: string, cls: string) => (
-    <span title={dv.note} className={`ml-1.5 text-[9px] font-mono font-extrabold uppercase tracking-wider px-1 py-0.5 rounded border ${cls}`}>
+    <span title={dv.note} className={`ml-1.5 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${cls}`}>
       {text}
     </span>
   );
@@ -505,20 +505,20 @@ function TrackStatsCard({ stats, carId }: { stats: ImportedTrackStats; carId: st
   ];
   return (
     <div className="border-t border-zinc-800 bg-zinc-950/60 p-4 sm:p-5">
-      <div className="flex items-center gap-2 mb-3">
-        <Gauge className="w-4 h-4 text-red-500" />
-        <span className="text-[10px] font-mono font-extrabold uppercase tracking-widest text-zinc-300">
+              <div className="flex items-center gap-2 mb-3">
+        <Gauge className="w-4 h-4 text-red-400" aria-hidden="true" />
+        <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-200">
           Track info · {ACC_TRACKS[stats.id] ?? stats.name}
         </span>
-        <span className="text-[9px] font-mono font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border bg-amber-500/15 text-amber-300 border-amber-500/30">
+        <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border bg-amber-500/15 text-amber-300 border-amber-500/30">
           JaxTune
         </span>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {items.map(([k, v]) => (
           <div key={k} className="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-2">
-            <span className="block text-[9px] font-mono text-zinc-500 uppercase tracking-widest font-bold">{k}</span>
-            <span className="text-xs font-mono font-black text-white">{v}</span>
+            <span className="block text-[10px] text-zinc-400 uppercase tracking-wider font-semibold">{k}</span>
+            <span className="text-xs font-bold tabular-nums text-white">{v}</span>
           </div>
         ))}
       </div>
@@ -713,23 +713,23 @@ export default function ImportedSetupViewer({
         </div>
 
         {hasPinnedCars && (
-          <div className="flex items-center justify-between bg-red-950/20 border border-red-500/20 rounded-lg p-2.5 hover:bg-red-950/30 transition-all">
-            <div className="flex items-center gap-2">
-              <Flame className="w-4 h-4 text-red-500 animate-pulse shrink-0" />
+          <div className="flex items-center justify-between gap-2 bg-red-950/20 border border-red-500/25 rounded-lg p-2.5 hover:bg-red-950/30 transition-all">
+            <div className="flex items-center gap-2 min-w-0">
+              <Flame className="w-4 h-4 text-red-400 shrink-0" aria-hidden="true" />
               <div className="min-w-0">
-                <p className="text-xs font-black text-red-400 tracking-tight leading-none">Series Vehicles Active</p>
-                <p className="text-[10px] text-zinc-500 mt-0.5 font-mono leading-none">Pin list: {pinnedCars!.length} cars configured</p>
+                <p className="text-xs font-bold text-red-300 tracking-tight leading-none">Series Vehicles Active</p>
+                <p className="text-[11px] text-zinc-400 mt-1 leading-none">Pin list: {pinnedCars!.length} cars configured</p>
               </div>
             </div>
             {onToggleOnlyPinnedCars && (
-              <label className="flex items-center gap-2 text-xs text-red-400 font-bold bg-zinc-900 border border-red-500/30 hover:border-red-500/50 px-3 py-1.5 rounded-lg cursor-pointer select-none active:scale-95 transition-all h-9 shrink-0">
+              <label className="flex items-center gap-2 text-xs text-red-300 font-bold bg-zinc-900 border border-red-500/35 hover:border-red-500/60 px-3 py-1.5 min-h-[44px] md:min-h-[36px] rounded-lg cursor-pointer select-none active:scale-95 transition-all shrink-0">
                 <input
                   type="checkbox"
                   checked={Boolean(onlyPinnedCars)}
                   onChange={(e) => onToggleOnlyPinnedCars(e.target.checked)}
-                  className="accent-red-600 w-4 h-4 cursor-pointer block shrink-0"
+                  className="accent-brand w-4 h-4 cursor-pointer block shrink-0"
                 />
-                <span className="font-mono text-[10px] font-black uppercase tracking-wider">Series Only</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider">Series Only</span>
               </label>
             )}
           </div>
@@ -778,10 +778,10 @@ export default function ImportedSetupViewer({
                   disabled={!enabled}
                   onClick={() => setSlot(s)}
                   title={enabled ? SLOT_LABELS[s] : `${SLOT_LABELS[s]} not available for this car/circuit`}
-                  className={`px-2.5 py-1.5 rounded-lg border text-[10px] sm:text-xs font-mono font-extrabold tracking-wider transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 min-h-[36px] ${
+                  className={`px-3 py-2 rounded-lg border text-[11px] sm:text-xs font-bold tracking-wider transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand min-h-[44px] md:min-h-[36px] ${
                     active
-                      ? "bg-red-600 border-red-500 text-white shadow-md shadow-red-600/20"
-                      : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-red-500/40"
+                      ? "bg-brand border-red-500 text-white shadow-md shadow-red-600/20"
+                      : "bg-zinc-900 border-zinc-800 text-zinc-200 hover:border-red-500/40"
                   }`}
                 >
                   {SLOT_LABELS[s]}
@@ -811,8 +811,8 @@ export default function ImportedSetupViewer({
             onClick={() => setTab(t.id)}
             className={`px-4 py-3 border-b-2 font-bold cursor-pointer transition-colors shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
               tab === t.id
-                ? "border-red-500 text-white bg-zinc-900/70 font-black"
-                : "border-transparent text-zinc-500 hover:text-zinc-300 font-medium"
+                ? "border-red-500 text-white bg-zinc-900/70 font-bold"
+                : "border-transparent text-zinc-400 hover:text-zinc-100 font-medium"
             }`}
           >
             {t.label}

@@ -42,7 +42,7 @@ describe("Setups pages render & navigation", () => {
       "Dampers",
       "Tyres & Alignment",
     ]) {
-      fireEvent.click(screen.getByRole("button", { name: tabLabel }));
+      fireEvent.click(screen.getByRole("tab", { name: tabLabel }));
     }
     expect(screen.getByText(/Steering Ratio:/i)).toBeTruthy();
   });
@@ -62,7 +62,7 @@ describe("Setups pages render & navigation", () => {
     });
 
     expect(screen.getByText(/ACC SETUP LAB/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /GitHub/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /GitHub/i }));
     expect(screen.getByText(/GitHub Repository Syncer/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /Upload/i }));

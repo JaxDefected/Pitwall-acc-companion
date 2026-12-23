@@ -81,7 +81,7 @@ export default function SetupRatingCard({ setupId }: SetupRatingCardProps) {
                 />
               ))}
             </div>
-            <span className="text-[10px] font-mono text-zinc-500">
+            <span className="text-[11px] text-zinc-400 tabular-nums">
               ({setupRatings.length})
             </span>
           </div>
@@ -91,14 +91,14 @@ export default function SetupRatingCard({ setupId }: SetupRatingCardProps) {
       {/* Aggregate Handling Tags */}
       {setupRatings.length > 0 && (
         <div className="space-y-1.5">
-          <span className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest block">
-            Handling Characteristics:
+          <span className="text-[11px] font-bold text-zinc-300 uppercase tracking-wider block">
+            Handling Characteristics
           </span>
           <div className="flex flex-wrap gap-1.5">
             {Array.from(new Set(setupRatings.flatMap((r) => r.tags || []))).map((tag) => (
               <span
                 key={tag}
-                className="px-2 py-0.5 bg-zinc-800 border border-zinc-700 rounded text-[10px] font-mono text-zinc-300"
+                className="px-2 py-0.5 bg-zinc-800 border border-zinc-700 rounded text-[11px] text-zinc-200"
               >
                 #{tag}
               </span>
@@ -108,9 +108,9 @@ export default function SetupRatingCard({ setupId }: SetupRatingCardProps) {
       )}
 
       {/* Rating Submission Form */}
-      <div className="bg-zinc-950/80 border border-zinc-800/80 rounded-lg p-3 space-y-3">
-        <span className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest block">
-          Submit Your Rating:
+      <div className="bg-zinc-950/80 border border-zinc-800 rounded-xl p-3.5 space-y-3">
+        <span className="text-[11px] font-bold text-zinc-300 uppercase tracking-wider block">
+          Submit Your Rating
         </span>
 
         {/* Stars Picker */}
@@ -121,26 +121,27 @@ export default function SetupRatingCard({ setupId }: SetupRatingCardProps) {
                 key={star}
                 type="button"
                 onClick={() => setRating(star)}
-                className="p-1 hover:scale-110 transition-transform cursor-pointer"
+                className="min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] flex items-center justify-center hover:scale-110 transition-transform cursor-pointer rounded-lg"
                 aria-label={`Rate ${star} star`}
               >
                 <Star
                   className={`w-5 h-5 ${
-                    star <= rating ? "text-amber-400 fill-current" : "text-zinc-700"
+                    star <= rating ? "text-amber-400 fill-current" : "text-zinc-600"
                   }`}
+                  aria-hidden="true"
                 />
               </button>
             ))}
           </div>
-          <span className="text-xs font-mono font-bold text-zinc-300">
+          <span className="text-xs font-bold text-zinc-200 tabular-nums">
             {rating} of 5 Stars
           </span>
         </div>
 
         {/* Tag Picker */}
         <div className="space-y-1.5">
-          <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider block">
-            Select Tags (Optional):
+          <span className="text-[11px] text-zinc-400 uppercase tracking-wider block font-semibold">
+            Select Tags (Optional)
           </span>
           <div className="flex flex-wrap gap-1.5">
             {AVAILABLE_TAGS.map((tag) => {
@@ -149,11 +150,12 @@ export default function SetupRatingCard({ setupId }: SetupRatingCardProps) {
                 <button
                   key={tag}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => toggleTag(tag)}
-                  className={`px-2 py-1 rounded text-[10px] font-mono transition-all cursor-pointer ${
+                  className={`px-2.5 py-1.5 min-h-[44px] md:min-h-[32px] rounded-lg text-[11px] transition-all cursor-pointer ${
                     isSelected
-                      ? "bg-red-500/20 text-red-400 border border-red-500/40 font-bold"
-                      : "bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
+                      ? "bg-red-500/20 text-red-300 border border-red-500/40 font-bold"
+                      : "bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800"
                   }`}
                 >
                   {tag}
@@ -167,9 +169,9 @@ export default function SetupRatingCard({ setupId }: SetupRatingCardProps) {
           type="button"
           onClick={handleSubmit}
           disabled={isSubmitting}
-          className="w-full py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-md shadow-red-600/15 cursor-pointer active:scale-98"
+          className="w-full py-2.5 min-h-[44px] bg-brand hover:bg-brand-hover disabled:opacity-50 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-md shadow-red-600/15 cursor-pointer active:scale-98"
         >
-          <Send className="w-3.5 h-3.5" />
+          <Send className="w-3.5 h-3.5" aria-hidden="true" />
           <span>{isSubmitting ? "Submitting..." : user ? "Submit Driver Rating" : "Sign in to Rate"}</span>
         </button>
       </div>

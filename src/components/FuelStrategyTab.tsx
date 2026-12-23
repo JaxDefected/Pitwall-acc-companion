@@ -253,19 +253,21 @@ export default function FuelStrategyTab({
     (fuelLapTimeSec === "" ? 0 : fuelLapTimeSec);
 
   return (
-    <div id="tabpanel-fuel" role="tabpanel" aria-labelledby="tab-btn-fuel" className="space-y-5 py-2">
+    <div id="tabpanel-fuel" role="tabpanel" aria-labelledby="tab-btn-fuel" className="space-y-5 py-2 font-sans text-zinc-100">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
         {/* Current Load display (4 cols) */}
-        <div className="md:col-span-4 bg-white border border-zinc-200 p-5 rounded-lg flex flex-col justify-between shadow-sm text-zinc-900">
+        <div className="md:col-span-4 bg-zinc-900 border border-zinc-800 p-4 sm:p-5 rounded-xl flex flex-col justify-between">
           <div>
-            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block font-bold">
+            <span className="text-[11px] text-zinc-400 uppercase tracking-wider block font-semibold">
               Core Loaded Fuel
             </span>
-            <div className="text-3xl sm:text-4xl font-mono font-black text-emerald-700 mt-3 flex items-center gap-3">
+            <div className="text-3xl sm:text-4xl font-extrabold tabular-nums text-emerald-400 mt-3 flex items-center gap-3">
               {isTuneMode && (
                 <button
+                  type="button"
                   onClick={() => onAdjustSetupValue("fuel", -2)}
-                  className="w-11 h-11 flex items-center justify-center bg-zinc-150 hover:bg-zinc-250 border border-zinc-250 rounded-lg text-base font-black cursor-pointer active:scale-95 text-zinc-900 select-none text-center"
+                  className="w-11 h-11 flex items-center justify-center bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 rounded-lg text-base font-bold cursor-pointer active:scale-95 text-zinc-100 select-none text-center transition-colors"
+                  aria-label="Decrease Fuel 2 litres"
                   title="Decrease Fuel 2L"
                 >
                   -
@@ -274,65 +276,69 @@ export default function FuelStrategyTab({
               <span>{fuel} L</span>
               {isTuneMode && (
                 <button
+                  type="button"
                   onClick={() => onAdjustSetupValue("fuel", 2)}
-                  className="w-11 h-11 flex items-center justify-center bg-zinc-150 hover:bg-zinc-250 border border-zinc-250 rounded-lg text-base font-black cursor-pointer active:scale-95 text-zinc-900 select-none text-center"
+                  className="w-11 h-11 flex items-center justify-center bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 rounded-lg text-base font-bold cursor-pointer active:scale-95 text-zinc-100 select-none text-center transition-colors"
+                  aria-label="Increase Fuel 2 litres"
                   title="Increase Fuel 2L"
                 >
                   +
                 </button>
               )}
             </div>
-            <p className="text-xs text-zinc-600 mt-4 leading-relaxed font-medium">
-              This setup has standard <strong className="text-zinc-900 font-bold">{fuel} Litres</strong> saved in the config file. (ACC defaults simple setups to 20L).
+            <p className="text-xs text-zinc-400 mt-4 leading-relaxed">
+              This setup has standard <strong className="text-zinc-100 font-semibold">{fuel} Litres</strong> saved in the config file. (ACC defaults simple setups to 20L).
             </p>
           </div>
-          <div className="mt-4 pt-4 border-t border-zinc-200 text-xs text-zinc-500 font-mono flex items-center gap-1.5 flex-wrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse shrink-0"></span>
+          <div className="mt-4 pt-4 border-t border-zinc-800 text-xs text-zinc-400 tabular-nums flex items-center gap-2 flex-wrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
             Maximum Tank: ~120L (GT3 average)
           </div>
         </div>
 
         {/* Race Fuel Tool calculator console (8 cols) */}
-        <div className="md:col-span-8 bg-white border border-zinc-200 p-5 rounded-lg shadow-sm space-y-4 text-zinc-900">
-          <div className="flex justify-between items-center border-b border-zinc-200 pb-2">
-            <h4 className="text-xs font-mono font-bold tracking-widest text-brand uppercase flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-red-600 shrink-0" />
+        <div className="md:col-span-8 bg-zinc-900 border border-zinc-800 p-4 sm:p-5 rounded-xl space-y-4">
+          <div className="flex justify-between items-center border-b border-zinc-800 pb-3">
+            <h4 className="text-xs font-bold tracking-wider text-red-400 uppercase flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-red-400 shrink-0" aria-hidden="true" />
               Interactive Race Fuel Tool
             </h4>
-            <span className="text-[10px] font-mono text-zinc-550 font-bold">DYNAMIC CALCULATOR</span>
+            <span className="text-[11px] text-zinc-400 font-semibold uppercase tracking-wider">Dynamic Calculator</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Left sliders */}
-            <div className="space-y-3.5">
+            <div className="space-y-4">
               <div>
-                <div className="flex justify-between text-xs mb-1 font-mono">
-                  <span className="text-zinc-550 font-bold">Race Duration</span>
-                  <span className="text-zinc-900 font-extrabold">{fuelRaceTime} Mins</span>
+                <div className="flex justify-between text-xs mb-1.5">
+                  <label htmlFor="fuel-race-duration" className="text-zinc-300 font-semibold">Race Duration</label>
+                  <span className="text-zinc-100 font-bold tabular-nums">{fuelRaceTime} Mins</span>
                 </div>
                 <input
+                  id="fuel-race-duration"
                   type="range"
                   min={5}
                   max={180}
                   step={5}
                   value={fuelRaceTime}
                   onChange={(e) => setFuelRaceTime(parseInt(e.target.value, 10))}
-                  className="w-full accent-red-600 h-1 bg-zinc-100 rounded-lg cursor-pointer animate-none"
+                  className="w-full accent-brand h-2 bg-zinc-800 rounded-lg cursor-pointer"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-xs mb-1 font-mono">
-                  <span className="text-zinc-550 font-bold">Average Lap Time</span>
-                  <span className="text-zinc-900 font-extrabold">
+                <div className="flex justify-between text-xs mb-1.5">
+                  <span className="text-zinc-300 font-semibold">Average Lap Time</span>
+                  <span className="text-zinc-100 font-bold tabular-nums">
                     {fuelLapTimeMin === "" ? 0 : fuelLapTimeMin}m {fuelLapTimeSec === "" ? 0 : fuelLapTimeSec < 10 ? `0${fuelLapTimeSec}` : fuelLapTimeSec}s
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="flex items-center gap-1.5 bg-zinc-50 px-2 py-1 rounded border border-zinc-200 focus-within:border-red-250">
-                    <span className="text-[10px] font-mono text-zinc-500 font-bold">MIN:</span>
+                  <label className="flex items-center gap-1.5 bg-zinc-950 px-2.5 py-1.5 min-h-[44px] md:min-h-[38px] rounded-lg border border-zinc-700 focus-within:border-brand">
+                    <span className="text-[11px] text-zinc-400 font-semibold">MIN:</span>
                     <input
                       type="number"
+                      aria-label="Average lap time minutes"
                       min={0}
                       max={5}
                       value={fuelLapTimeMin}
@@ -352,13 +358,14 @@ export default function FuelStrategyTab({
                           setFuelLapTimeMin(1);
                         }
                       }}
-                      className="bg-transparent text-zinc-900 font-mono w-full text-xs text-center font-bold focus:outline-none placeholder-zinc-350"
+                      className="bg-transparent text-zinc-100 tabular-nums w-full text-base md:text-xs text-center font-bold focus:outline-none placeholder-zinc-500"
                     />
-                  </div>
-                  <div className="flex items-center gap-1.5 bg-zinc-50 px-2 py-1 rounded border border-zinc-200 focus-within:border-red-250">
-                    <span className="text-[10px] font-mono text-zinc-500 font-bold">SEC:</span>
+                  </label>
+                  <label className="flex items-center gap-1.5 bg-zinc-950 px-2.5 py-1.5 min-h-[44px] md:min-h-[38px] rounded-lg border border-zinc-700 focus-within:border-brand">
+                    <span className="text-[11px] text-zinc-400 font-semibold">SEC:</span>
                     <input
                       type="number"
+                      aria-label="Average lap time seconds"
                       min={0}
                       max={59}
                       value={fuelLapTimeSec}
@@ -378,52 +385,54 @@ export default function FuelStrategyTab({
                           setFuelLapTimeSec(45);
                         }
                       }}
-                      className="bg-transparent text-zinc-900 font-mono w-full text-xs text-center font-bold focus:outline-none placeholder-zinc-350"
+                      className="bg-transparent text-zinc-100 tabular-nums w-full text-base md:text-xs text-center font-bold focus:outline-none placeholder-zinc-500"
                     />
-                  </div>
+                  </label>
                 </div>
               </div>
             </div>
 
             {/* Right sliders */}
-            <div className="space-y-3.5">
+            <div className="space-y-4">
               <div>
-                <div className="flex justify-between text-xs mb-1 font-mono">
-                  <span className="text-zinc-550 font-bold">Consumption Per Lap</span>
-                  <span className="text-emerald-700 font-extrabold">{fuelPerLap.toFixed(2)} L/Lap</span>
+                <div className="flex justify-between text-xs mb-1.5">
+                  <label htmlFor="fuel-per-lap" className="text-zinc-300 font-semibold">Consumption Per Lap</label>
+                  <span className="text-emerald-400 font-bold tabular-nums">{fuelPerLap.toFixed(2)} L/Lap</span>
                 </div>
                 <input
+                  id="fuel-per-lap"
                   type="range"
                   min={activeFuelRange.min}
                   max={activeFuelRange.max}
                   step={0.05}
                   value={fuelPerLap}
                   onChange={(e) => setFuelPerLap(parseFloat(e.target.value))}
-                  className="w-full accent-red-600 h-1 bg-zinc-100 rounded-lg cursor-pointer"
+                  className="w-full accent-brand h-2 bg-zinc-800 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-zinc-400 font-mono mt-0.5">
+                <div className="flex justify-between text-[11px] text-zinc-400 tabular-nums mt-1">
                   <span>{activeFuelRange.min.toFixed(1)}L</span>
                   <span>{activeFuelRange.max.toFixed(1)}L</span>
                 </div>
               </div>
 
               <div>
-                <div className="flex justify-between text-xs mb-1 font-mono">
-                  <span className="text-zinc-550 font-bold">Safety Buffer</span>
-                  <span className="text-red-700 font-bold">+{fuelSafetyLaps} Laps</span>
+                <div className="flex justify-between text-xs mb-1.5">
+                  <span className="text-zinc-300 font-semibold">Safety Buffer</span>
+                  <span className="text-red-400 font-bold tabular-nums">+{fuelSafetyLaps} Laps</span>
                 </div>
-                <div className="flex gap-1.5">
+                <div className="grid grid-cols-4 gap-1.5">
                   {[0, 1, 2, 3].map((num) => (
                     <button
                       key={num}
+                      type="button"
                       onClick={() => setFuelSafetyLaps(num)}
-                      className={`flex-1 py-1 rounded border text-xs font-mono font-bold transition-all cursor-pointer ${
+                      className={`py-2 min-h-[44px] md:min-h-[38px] rounded-lg border text-xs font-semibold tabular-nums transition-all cursor-pointer ${
                         fuelSafetyLaps === num
-                          ? "bg-red-50 border-red-500 text-red-700 shadow-xs"
-                          : "bg-zinc-50 border-zinc-200 text-zinc-650 hover:text-zinc-900"
+                          ? "bg-red-500/15 border-red-500/50 text-red-300 font-bold"
+                          : "bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-zinc-100 hover:border-zinc-700"
                       }`}
                     >
-                      {num} Laps
+                      {num} {num === 1 ? "Lap" : "Laps"}
                     </button>
                   ))}
                 </div>
@@ -432,50 +441,50 @@ export default function FuelStrategyTab({
           </div>
 
           {/* Calculations outcome box */}
-          <div className="bg-zinc-50 border border-zinc-200 p-4 rounded-lg grid grid-cols-3 gap-2 text-center font-mono hover:border-zinc-300 transition-colors shadow-xs">
-            <div className="border-r border-zinc-200 pr-1">
-              <span className="text-[10px] text-zinc-500 uppercase block font-bold">Est Laps</span>
-              <span className="text-sm sm:text-lg font-black text-zinc-900">
+          <div className="bg-zinc-950 border border-zinc-800 p-4 rounded-xl grid grid-cols-3 gap-2 text-center tabular-nums">
+            <div className="border-r border-zinc-800 pr-1">
+              <span className="text-[11px] text-zinc-400 uppercase block font-semibold">Est Laps</span>
+              <span className="text-base sm:text-lg font-extrabold text-zinc-100 mt-0.5 block">
                 {calculatedFuelLapTimeSec > 0 ? Math.ceil((fuelRaceTime * 60) / calculatedFuelLapTimeSec) : 0}
               </span>
             </div>
-            <div className="border-r border-zinc-200 px-1">
-              <span className="text-[10px] text-zinc-500 uppercase block font-bold">Total Laps</span>
-              <span className="text-sm sm:text-lg font-black text-brand">
+            <div className="border-r border-zinc-800 px-1">
+              <span className="text-[11px] text-zinc-400 uppercase block font-semibold">Total Laps</span>
+              <span className="text-base sm:text-lg font-extrabold text-red-400 mt-0.5 block">
                 {(calculatedFuelLapTimeSec > 0 ? Math.ceil((fuelRaceTime * 60) / calculatedFuelLapTimeSec) : 0) + fuelSafetyLaps}
               </span>
             </div>
             <div className="pl-1">
-              <span className="text-[10px] text-zinc-500 uppercase block font-bold">MIN FUEL REQ</span>
-              <span className="text-sm sm:text-lg font-black text-emerald-700 tracking-tight">
+              <span className="text-[11px] text-zinc-400 uppercase block font-semibold">Min Fuel Req</span>
+              <span className="text-base sm:text-lg font-extrabold text-emerald-400 tracking-tight mt-0.5 block">
                 {(((calculatedFuelLapTimeSec > 0 ? Math.ceil((fuelRaceTime * 60) / calculatedFuelLapTimeSec) : 0) + fuelSafetyLaps) * fuelPerLap).toFixed(1)} L
               </span>
             </div>
           </div>
 
-          <span className="text-[10px] block text-zinc-550 leading-relaxed italic text-center font-sans font-medium">
-            *Pit strategy recommendation:{" "}
+          <p className="text-xs block text-zinc-400 leading-relaxed text-center">
+            Pit strategy recommendation:{" "}
             {(((calculatedFuelLapTimeSec > 0 ? Math.ceil((fuelRaceTime * 60) / calculatedFuelLapTimeSec) : 0) + fuelSafetyLaps) * fuelPerLap) > pitMaxFuelCapacity
-              ? `⚠️ Refuel pitstop needed: Minimum load exceeds your customized ${pitMaxFuelCapacity}L tank limit.`
-              : "✓ Optimal run capacity: No physical mid-session refuelling breaks strictly required by tank volume."}
-          </span>
+              ? `Refuel pitstop needed: Minimum load exceeds your ${pitMaxFuelCapacity}L tank limit.`
+              : "Optimal run capacity: No mid-session refuelling break required by tank volume."}
+          </p>
         </div>
       </div>
 
       {/* PIT & STINT STRATEGY PLANNER SECTION */}
-      <div className="bg-white border border-zinc-200 rounded-lg p-5 shadow-sm space-y-5 text-zinc-905">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-zinc-200 pb-3">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 sm:p-5 space-y-5 text-zinc-100">
+        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-zinc-800 pb-3.5">
           <div>
-            <h3 className="text-xs font-mono font-black text-zinc-900 uppercase tracking-wider flex items-center gap-2">
-              <Wrench className="w-4 h-4 text-red-600 shrink-0" />
-              ACC Pit & Stint Strategy Planner
+            <h3 className="text-xs font-bold text-zinc-100 uppercase tracking-wider flex items-center gap-2">
+              <Wrench className="w-4 h-4 text-red-400 shrink-0" aria-hidden="true" />
+              ACC Pit &amp; Stint Strategy Planner
             </h3>
-            <p className="text-xs text-zinc-650 mt-0.5 font-medium">
+            <p className="text-xs text-zinc-400 mt-1">
               Optimize starting fuel weight loadouts, stint timing, and MFD presets for 45m - 2h endurance sessions.
             </p>
           </div>
-          <div className="bg-emerald-50 px-3 py-1 text-emerald-700 border border-emerald-220 rounded font-mono text-[10px] uppercase font-bold tracking-wider shrink-0 flex items-center gap-1.5 self-start sm:self-center">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+          <div className="bg-emerald-500/15 px-3 py-1.5 text-emerald-300 border border-emerald-500/30 rounded-lg text-[11px] uppercase font-bold tracking-wider shrink-0 flex items-center gap-2 self-start sm:self-center tabular-nums">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
             {pitStrategy.fuelWeightDifference > 0
               ? `Est. Pace Advantage: -${pitStrategy.estimatedTimeGainPerLap.toFixed(2)}s/Lap`
               : "Optimized Fuel-Weight Profile"}
@@ -485,37 +494,39 @@ export default function FuelStrategyTab({
         {/* Interactive Pit Controls Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Config Controls (Col Span 5) */}
-          <div className="lg:col-span-5 space-y-4 bg-zinc-50 p-4 rounded-lg border border-zinc-200">
-            <h4 className="text-[10px] font-mono font-bold tracking-widest text-zinc-550 uppercase mb-2">Race Pit Rules & Settings</h4>
+          <div className="lg:col-span-5 space-y-4 bg-zinc-950/70 p-4 rounded-xl border border-zinc-800">
+            <h4 className="text-[11px] font-bold tracking-wider text-zinc-300 uppercase">Race Pit Rules &amp; Settings</h4>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Fuel capacity */}
               <div>
-                <label className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider block mb-1 font-bold">
+                <label htmlFor="pit-max-tank" className="text-[11px] text-zinc-400 uppercase tracking-wider block mb-1.5 font-semibold">
                   Max Tank Capacity
                 </label>
-                <div className="flex items-center gap-1 bg-white border border-zinc-200 rounded px-2.5 py-1 focus-within:border-red-250">
+                <div className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 min-h-[44px] md:min-h-[38px] focus-within:border-brand">
                   <input
+                    id="pit-max-tank"
                     type="number"
                     min="20"
                     max="140"
                     value={pitMaxFuelCapacity}
                     onChange={(e) => setPitMaxFuelCapacity(Math.max(20, parseInt(e.target.value, 10) || 120))}
-                    className="w-full bg-transparent font-mono text-xs focus:outline-none text-zinc-900 text-center font-bold"
+                    className="w-full bg-transparent tabular-nums text-base md:text-xs focus:outline-none text-zinc-100 text-center font-bold"
                   />
-                  <span className="text-[10px] text-zinc-500 font-mono font-bold">L</span>
+                  <span className="text-xs text-zinc-400 font-semibold">L</span>
                 </div>
               </div>
 
               {/* Strategy Preference */}
               <div>
-                <label className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider block mb-1 font-bold">
+                <label htmlFor="pit-strategy-style" className="text-[11px] text-zinc-400 uppercase tracking-wider block mb-1.5 font-semibold">
                   Stint Strategy Style
                 </label>
                 <select
+                  id="pit-strategy-style"
                   value={pitStrategyPreference}
                   onChange={(e) => setPitStrategyPreference(e.target.value as any)}
-                  className="w-full bg-white border border-zinc-200 rounded font-mono text-xs text-zinc-800 p-1.5 hover:border-zinc-350 focus:outline-none cursor-pointer font-bold shadow-xs"
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg text-base md:text-xs text-zinc-100 px-2.5 py-2 min-h-[44px] md:min-h-[38px] hover:border-zinc-600 focus:outline-none focus:border-brand cursor-pointer font-semibold"
                 >
                   <option value="balanced">Balanced (Equal stints)</option>
                   <option value="undercut">Undercut (Early pitstop)</option>
@@ -525,36 +536,40 @@ export default function FuelStrategyTab({
             </div>
 
             {/* Mandatory Rules Toggles */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
+                type="button"
+                aria-pressed={pitMandatoryFuel}
                 onClick={() => setPitMandatoryFuel(!pitMandatoryFuel)}
-                className={`py-1.5 px-3 rounded text-[10px] font-mono font-black uppercase transition-all border cursor-pointer text-center shadow-xs ${
+                className={`py-2 px-3 min-h-[44px] rounded-lg text-[11px] font-bold uppercase transition-all border cursor-pointer text-center ${
                   pitMandatoryFuel
-                    ? "bg-emerald-50 border-emerald-400 text-emerald-700"
-                    : "bg-white border-zinc-200 text-zinc-500 hover:text-zinc-700"
+                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                    : "bg-zinc-900 border-zinc-700 text-zinc-300 hover:text-zinc-100 hover:border-zinc-600"
                 }`}
               >
-                {pitMandatoryFuel ? "✓ Mandatory Fuel Stop" : "⚡ Refueling Optional"}
+                {pitMandatoryFuel ? "✓ Mandatory Fuel Stop" : "Refueling Optional"}
               </button>
 
               <button
+                type="button"
+                aria-pressed={pitMandatoryTyres}
                 onClick={() => setPitMandatoryTyres(!pitMandatoryTyres)}
-                className={`py-1.5 px-3 rounded text-[10px] font-mono font-black uppercase transition-all border cursor-pointer text-center shadow-xs ${
+                className={`py-2 px-3 min-h-[44px] rounded-lg text-[11px] font-bold uppercase transition-all border cursor-pointer text-center ${
                   pitMandatoryTyres
-                    ? "bg-emerald-50 border-emerald-400 text-emerald-700"
-                    : "bg-white border-zinc-200 text-zinc-500 hover:text-zinc-700"
+                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                    : "bg-zinc-900 border-zinc-700 text-zinc-300 hover:text-zinc-100 hover:border-zinc-600"
                 }`}
               >
-                {pitMandatoryTyres ? "✓ Mandatory Tyre Swap" : "⚡ Tyres Optional"}
+                {pitMandatoryTyres ? "✓ Mandatory Tyre Swap" : "Tyres Optional"}
               </button>
             </div>
 
             {/* Plan Pitstops Selection Tabs */}
             <div>
-              <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider block mb-1.5 font-bold">
+              <span className="text-[11px] text-zinc-400 uppercase tracking-wider block mb-1.5 font-semibold">
                 Target Number of Pitstops
               </span>
-              <div className="grid grid-cols-4 gap-1">
+              <div className="grid grid-cols-4 gap-1.5">
                 {[
                   { label: "0 Stops", val: 0 },
                   { label: "1 Stop", val: 1 },
@@ -565,11 +580,13 @@ export default function FuelStrategyTab({
                   return (
                     <button
                       key={tab.val}
+                      type="button"
+                      aria-pressed={isSelected}
                       onClick={() => setPitNumberOfStops(tab.val)}
-                      className={`py-1.5 rounded text-[10px] font-mono font-black transition-all cursor-pointer ${
+                      className={`py-2 min-h-[44px] md:min-h-[38px] rounded-lg text-[11px] font-bold transition-all cursor-pointer tabular-nums ${
                         isSelected
-                          ? "bg-red-600 text-white shadow-md shadow-red-500/10"
-                          : "bg-white text-zinc-650 hover:text-zinc-900 border border-zinc-200 hover:border-zinc-350 shadow-xs"
+                          ? "bg-brand text-white shadow-md"
+                          : "bg-zinc-900 text-zinc-300 hover:text-zinc-100 border border-zinc-700 hover:border-zinc-600"
                       }`}
                     >
                       {tab.val} Stop{tab.val !== 1 ? "s" : ""}
@@ -583,15 +600,15 @@ export default function FuelStrategyTab({
           {/* Visual Timeline and MFD Presets (Col Span 7) */}
           <div className="lg:col-span-7 space-y-4">
             {pitStrategy.alertMsg && (
-              <div className="bg-red-55 px-3.5 py-2.5 rounded-lg border border-red-200 text-red-750 text-xs font-mono font-bold flex items-center gap-2.5 shadow-sm">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-red-600" />
+              <div role="alert" className="bg-red-500/15 px-3.5 py-2.5 rounded-xl border border-red-500/30 text-red-200 text-xs font-semibold flex items-center gap-2.5">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" aria-hidden="true" />
                 <span>{pitStrategy.alertMsg}</span>
               </div>
             )}
 
             {/* Visual Timeline */}
-            <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3.5 space-y-2.5 shadow-xs">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block font-bold">Planned Session Timeline</span>
+            <div className="bg-zinc-950/70 border border-zinc-800 rounded-xl p-4 space-y-3">
+              <span className="text-[11px] text-zinc-400 uppercase tracking-wider block font-semibold">Planned Session Timeline</span>
 
               <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2">
                 {pitStrategy.stints.map((stint, sIdx) => {
@@ -600,28 +617,28 @@ export default function FuelStrategyTab({
                     <div key={stint.index} className="flex-1 flex flex-col md:flex-row items-stretch md:items-center gap-2 w-full">
                       {/* One Stint Box */}
                       <div
-                        className={`flex-1 p-3 rounded-lg border text-left font-mono transition-all shadow-xs ${
+                        className={`flex-1 p-3.5 rounded-xl border text-left transition-all ${
                           stint.isOverfilled
-                            ? "bg-red-50 border-red-300 text-red-800"
-                            : "bg-emerald-50 border-emerald-200 text-emerald-850"
+                            ? "bg-red-500/10 border-red-500/30 text-red-200"
+                            : "bg-emerald-500/10 border-emerald-500/30 text-emerald-100"
                         }`}
                       >
-                        <div className="flex items-center justify-between text-[10px] font-black tracking-widest uppercase">
+                        <div className="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase tabular-nums">
                           <span>Stint {stint.index}</span>
-                          <span className={stint.isOverfilled ? "text-red-700" : "text-emerald-700"}>
+                          <span className={stint.isOverfilled ? "text-red-300" : "text-emerald-300"}>
                             {pct.toFixed(0)}% of race
                           </span>
                         </div>
-                        <div className="text-sm font-black text-zinc-900 mt-1">
+                        <div className="text-sm font-extrabold text-zinc-100 mt-1 tabular-nums">
                           {stint.durationMins.toFixed(0)} mins
                         </div>
-                        <div className="text-[10px] text-zinc-600 mt-1 space-y-0.5 font-bold">
+                        <div className="text-[11px] text-zinc-300 mt-1.5 space-y-0.5 tabular-nums">
                           <div>
-                            Laps: <strong className="text-zinc-900">{stint.laps} Laps</strong>
+                            Laps: <strong className="text-zinc-100 font-bold">{stint.laps} Laps</strong>
                           </div>
                           <div>
                             Fuel Onboard:{" "}
-                            <strong className={stint.isOverfilled ? "text-red-700 font-extrabold" : "text-emerald-705 font-black"}>
+                            <strong className={stint.isOverfilled ? "text-red-300 font-bold" : "text-emerald-300 font-bold"}>
                               {stint.fuelNeeded.toFixed(1)} L
                             </strong>
                           </div>
@@ -630,9 +647,9 @@ export default function FuelStrategyTab({
 
                       {/* Pitstop Marker (except after last stint) */}
                       {sIdx < pitStrategy.stints.length - 1 && (
-                        <div className="flex flex-row md:flex-col items-center justify-center gap-1.5 px-3 py-2 bg-red-50 border border-red-200 text-red-700 text-[10px] font-mono rounded-lg font-black uppercase text-center tracking-wider max-w-xs mx-auto md:mx-0 shrink-0 select-none shadow-xs">
+                        <div className="flex flex-row md:flex-col items-center justify-center gap-1.5 px-3 py-2 bg-red-500/10 border border-red-500/30 text-red-300 text-[11px] rounded-lg font-bold uppercase text-center tracking-wider max-w-xs mx-auto md:mx-0 shrink-0 select-none">
                           <span>Pitstop</span>
-                          <span className="hidden md:inline">➔</span>
+                          <span className="hidden md:inline" aria-hidden="true">➔</span>
                         </div>
                       )}
                     </div>
@@ -644,25 +661,25 @@ export default function FuelStrategyTab({
             {/* MFD / Pitstop Setup Dashboard */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Starting Settings Panel */}
-              <div className="bg-zinc-50 p-3.5 rounded-lg border border-zinc-200 font-mono space-y-2 shadow-xs">
-                <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider pb-1.5 border-b border-zinc-200 flex items-center justify-between">
-                  <span>GARAGE FUEL SETUP</span>
-                  <span className="font-semibold text-emerald-700 text-[10px]">BEFORE GREEN LIGHT</span>
+              <div className="bg-zinc-950/70 p-4 rounded-xl border border-zinc-800 space-y-2.5">
+                <div className="text-[11px] font-bold text-zinc-300 uppercase tracking-wider pb-2 border-b border-zinc-800 flex items-center justify-between gap-2">
+                  <span>Garage Fuel Setup</span>
+                  <span className="font-semibold text-emerald-400 text-[10px]">BEFORE GREEN</span>
                 </div>
-                <div className="text-xs text-zinc-600 space-y-1.5 font-bold">
-                  <div className="flex justify-between">
+                <div className="text-xs text-zinc-400 space-y-2 tabular-nums">
+                  <div className="flex justify-between gap-2">
                     <span>Starting Fuel:</span>
-                    <strong className="text-emerald-700 font-black text-xs">
+                    <strong className="text-emerald-400 font-bold">
                       {pitStrategy.stints.length > 0 ? pitStrategy.stints[0].fuelNeeded.toFixed(1) : pitStrategy.totalFuelNeeded.toFixed(1)} Litres
                     </strong>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <span>Tyre Set Selector:</span>
-                    <strong className="text-zinc-900">Tyre Set #1 (Fresh Slicks)</strong>
+                    <strong className="text-zinc-100 font-semibold">Tyre Set #1 (Fresh Slicks)</strong>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <span>Starting Weight Saved:</span>
-                    <strong className="text-red-600 font-bold">
+                    <strong className="text-red-400 font-bold">
                       {pitStrategy.fuelWeightDifference > 0 ? `-${pitStrategy.fuelWeightDifference.toFixed(1)} kg` : "N/A (Standard Tank)"}
                     </strong>
                   </div>
@@ -670,56 +687,56 @@ export default function FuelStrategyTab({
               </div>
 
               {/* Multi-Functional Display Preset Profile */}
-              <div className="bg-zinc-50 p-3.5 rounded-lg border border-zinc-200 font-mono space-y-2 shadow-xs">
-                <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider pb-1.5 border-b border-zinc-200 flex items-center justify-between">
-                  <span>MFD PITSTOP PRESETS</span>
-                  <span className="font-semibold text-red-600 text-[10px]">ACC IN-CAR PRESET</span>
+              <div className="bg-zinc-950/70 p-4 rounded-xl border border-zinc-800 space-y-2.5">
+                <div className="text-[11px] font-bold text-zinc-300 uppercase tracking-wider pb-2 border-b border-zinc-800 flex items-center justify-between gap-2">
+                  <span>MFD Pitstop Presets</span>
+                  <span className="font-semibold text-red-400 text-[10px]">IN-CAR PRESET</span>
                 </div>
-                <div className="text-xs text-zinc-600 space-y-1.5 font-bold">
-                  <div className="flex justify-between">
+                <div className="text-xs text-zinc-400 space-y-2 tabular-nums">
+                  <div className="flex justify-between gap-2">
                     <span>Refueling Strategy:</span>
                     {pitMandatoryFuel && pitNumberOfStops > 0 ? (
-                      <strong className="text-emerald-700 font-black">
+                      <strong className="text-emerald-400 font-bold">
                         Refuel +{(pitStrategy.stints[1]?.fuelNeeded || 0).toFixed(1)} L
                       </strong>
                     ) : (
-                      <strong className="text-zinc-450 italic">No Refuel (Sprint)</strong>
+                      <strong className="text-zinc-300 font-medium">No Refuel (Sprint)</strong>
                     )}
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <span>Tyres Strategy:</span>
                     {pitMandatoryTyres ? (
-                      <strong className="text-red-600">Change Set #2</strong>
+                      <strong className="text-red-400 font-bold">Change Set #2</strong>
                     ) : (
-                      <strong className="text-zinc-450 italic">No Tyre Swap</strong>
+                      <strong className="text-zinc-300 font-medium">No Tyre Swap</strong>
                     )}
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <span>Brake Pads Choice:</span>
-                    <strong className="text-zinc-900 font-bold">Pad #1 (Standard GT3)</strong>
+                    <strong className="text-zinc-100 font-semibold">Pad #1 (Standard GT3)</strong>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Pro Efficiency Advice Alert */}
-            <div className="bg-emerald-50 border border-emerald-200 rounded-md p-3.5 shadow-xs">
+            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4">
               <div className="flex items-start gap-2.5">
-                <Gauge className="text-emerald-755 w-4.5 h-4.5 shrink-0 mt-0.5 animate-pulse" />
-                <div className="text-xs font-mono leading-relaxed space-y-1 text-zinc-700">
-                  <h5 className="font-black text-emerald-805 uppercase tracking-widest text-[10px]">
-                    ENDURANCE FUEL-WEIGHT PACE DIVIDEND
+                <Gauge className="text-emerald-400 w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="text-xs leading-relaxed space-y-1 text-zinc-300">
+                  <h5 className="font-bold text-emerald-300 uppercase tracking-wider text-[11px]">
+                    Endurance Fuel-Weight Pace Dividend
                   </h5>
-                  <p className="font-medium">
+                  <p>
                     {pitStrategy.fuelWeightDifference > 0 ? (
                       <>
                         By splitting your race fuel into multiple stints, you avoid carrying a completely full tank of fuel. This saves{" "}
-                        <strong className="text-zinc-900 font-extrabold">{pitStrategy.fuelWeightDifference.toFixed(1)} kg</strong> of load, increasing corner roll speeds, lowering brake wear, and shaving up to{" "}
-                        <strong className="text-emerald-705 font-black">-{pitStrategy.estimatedTimeGainPerLap.toFixed(2)}s per lap</strong> off your base lap time!
+                        <strong className="text-zinc-100 font-bold tabular-nums">{pitStrategy.fuelWeightDifference.toFixed(1)} kg</strong> of load, increasing corner roll speeds, lowering brake wear, and shaving up to{" "}
+                        <strong className="text-emerald-300 font-bold tabular-nums">-{pitStrategy.estimatedTimeGainPerLap.toFixed(2)}s per lap</strong> off your base lap time.
                       </>
                     ) : (
                       <>
-                        For short sessions or when running without pitstops, fill the tank completely with a comfort-led safety cushion. But for races 45m - 2h, selecting the 1-Stop Strategy will unleash immediate pace gains!
+                        For short sessions or sprints without pitstops, load required race fuel with your preferred safety cushion. For races 45m - 2h, selecting a 1-Stop strategy unlocks pace gains.
                       </>
                     )}
                   </p>

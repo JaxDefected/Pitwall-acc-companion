@@ -186,22 +186,22 @@ export default function SetupInspector({ setup, onBack }: SetupInspectorProps) {
                   setTunedRawData(null);
                 }
               }}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer min-h-[40px] ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer min-h-[44px] md:min-h-[40px] ${
                 isTuneMode
-                  ? "bg-amber-600 text-white shadow-lg shadow-amber-600/20"
-                  : "bg-zinc-800 hover:bg-zinc-750 text-amber-400 border border-amber-500/30"
+                  ? "bg-amber-500 text-zinc-950 shadow-lg shadow-amber-500/20"
+                  : "bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-amber-500/30"
               }`}
             >
-              <Wrench className="w-3.5 h-3.5" />
+              <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{isTuneMode ? "Exit Tune Mode" : "Tune Parameters"}</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={login}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider bg-zinc-800 text-zinc-400 hover:text-white border border-zinc-700 min-h-[40px]"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-700 min-h-[44px] md:min-h-[40px] cursor-pointer"
             >
-              <Wrench className="w-3.5 h-3.5" />
+              <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Sign in to Tune</span>
             </button>
           )}
@@ -209,18 +209,18 @@ export default function SetupInspector({ setup, onBack }: SetupInspectorProps) {
           <button
             type="button"
             onClick={handleDownloadOriginalJson}
-            className="flex items-center gap-1.5 px-3 py-2 bg-zinc-800 hover:bg-zinc-750 text-zinc-200 border border-zinc-700 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer min-h-[40px]"
+            className="flex items-center gap-1.5 px-3 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer min-h-[44px] md:min-h-[40px]"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Export .json</span>
           </button>
 
           {/* Ask Engineer Link */}
           <Link
             to={`/engineer?setupId=${setup.id}`}
-            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all min-h-[40px]"
+            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 rounded-lg text-xs font-bold uppercase tracking-wider transition-all min-h-[44px] md:min-h-[40px]"
           >
-            <Cpu className="w-3.5 h-3.5" />
+            <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Ask Engineer</span>
           </Link>
         </div>
@@ -332,7 +332,11 @@ export default function SetupInspector({ setup, onBack }: SetupInspectorProps) {
       )}
 
       {/* 6 Inspection Navigation Tabs */}
-      <div className="flex border-b border-zinc-800 bg-zinc-950/80 overflow-x-auto scrollbar-none px-4 pt-2 gap-1 text-xs font-mono font-bold uppercase tracking-wider">
+      <div
+        role="tablist"
+        aria-label="Setup inspection sections"
+        className="flex border-b border-zinc-800 bg-zinc-950/80 overflow-x-auto scrollbar-none px-4 pt-2 gap-1 text-xs font-sans font-bold uppercase tracking-wider"
+      >
         {(
           [
             ["tyres", "Tyres & Alignment"],
@@ -346,11 +350,13 @@ export default function SetupInspector({ setup, onBack }: SetupInspectorProps) {
           <button
             key={tabKey}
             type="button"
+            role="tab"
+            aria-selected={selectedTab === tabKey}
             onClick={() => setSelectedTab(tabKey)}
             className={`px-3.5 py-2.5 border-b-2 transition-all cursor-pointer whitespace-nowrap min-h-[44px] ${
               selectedTab === tabKey
-                ? "border-red-500 text-white font-black bg-zinc-900/60"
-                : "border-transparent text-zinc-500 hover:text-zinc-300"
+                ? "border-red-500 text-white font-bold bg-zinc-900/60"
+                : "border-transparent text-zinc-400 hover:text-zinc-100"
             }`}
           >
             {tabLabel}

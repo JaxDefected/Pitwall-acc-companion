@@ -212,6 +212,7 @@ export default function SetupUploader({ isOpen, onClose, onSuccess }: SetupUploa
 
                   <input
                     type="text"
+                    aria-label="Custom setup name"
                     placeholder="Custom Setup Name (e.g. Q-Lap v1.2)"
                     value={item.customName}
                     onChange={(e) => {
@@ -220,11 +221,12 @@ export default function SetupUploader({ isOpen, onClose, onSuccess }: SetupUploa
                         prev.map((s, i) => (i === idx ? { ...s, customName: val } : s))
                       );
                     }}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1.5 text-xs text-white font-mono focus:border-red-500 focus:outline-none"
+                    className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 min-h-[44px] md:min-h-[36px] text-base md:text-xs text-white placeholder-zinc-500 focus:border-brand focus:outline-none"
                   />
 
                   <textarea
                     rows={2}
+                    aria-label="Crew notes and driving advice"
                     placeholder="Crew notes / driving advice..."
                     value={item.notes}
                     onChange={(e) => {
@@ -233,7 +235,7 @@ export default function SetupUploader({ isOpen, onClose, onSuccess }: SetupUploa
                         prev.map((s, i) => (i === idx ? { ...s, notes: val } : s))
                       );
                     }}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1.5 text-xs text-white font-mono focus:border-red-500 focus:outline-none"
+                    className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-base md:text-xs text-white placeholder-zinc-500 focus:border-brand focus:outline-none"
                   />
                 </div>
               ))}
@@ -243,7 +245,7 @@ export default function SetupUploader({ isOpen, onClose, onSuccess }: SetupUploa
               type="button"
               onClick={handleDeploy}
               disabled={isSaving}
-              className="w-full py-2.5 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-red-600/20 cursor-pointer active:scale-98 transition-all"
+              className="w-full py-2.5 min-h-[44px] bg-brand hover:bg-brand-hover disabled:opacity-50 text-white rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-red-600/20 cursor-pointer active:scale-98 transition-all"
             >
               {isSaving ? (
                 <>

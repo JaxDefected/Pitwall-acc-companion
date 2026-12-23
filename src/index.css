@@ -13,22 +13,6 @@
   --color-brand-subtle: rgba(220, 38, 38, 0.12);
   --color-brand-border: rgba(220, 38, 38, 0.3);
   --color-brand-dark: #991b1b;
-
-  /* Deprecated color token fallbacks mapped to standard zinc/brand to prevent styling breakages */
-  --color-red-650: #dc2626;
-  --color-red-655: #dc2626;
-  --color-red-755: #b91c1c;
-  --color-zinc-150: #27272a;
-  --color-zinc-250: #3f3f46;
-  --color-zinc-350: #71717a;
-  --color-zinc-450: #a1a1aa;
-  --color-zinc-550: #d4d4d8;
-  --color-zinc-650: #e4e4e7;
-  --color-zinc-705: #f4f4f5;
-  --color-zinc-750: #f4f4f5;
-  --color-zinc-805: #27272a;
-  --color-zinc-850: #18181b;
-  --color-zinc-955: #09090b;
 }
 
 html {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
-import { BookOpen, X, RefreshCw } from "lucide-react";
+import { BookOpen, X } from "lucide-react";
 import { dbFetchGuide } from "../../firebase";
 
 interface MasterGuideModalProps {
@@ -61,30 +61,37 @@ export default function MasterGuideModal({ isOpen, onClose }: MasterGuideModalPr
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-fade-in" onClick={onClose} />
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="master-guide-title"
+    >
+      <div className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-fade-in" onClick={onClose} aria-hidden="true" />
 
-      <div className="relative bg-zinc-900 border border-zinc-800 rounded-2xl max-w-3xl w-full p-6 shadow-2xl z-10 max-h-[85vh] overflow-y-auto space-y-4 animate-fade-in text-left font-sans">
-        <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-red-500/10 text-red-500 rounded-lg">
-              <BookOpen className="w-5 h-5" />
+      <div className="relative bg-zinc-900 border border-zinc-800 rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl z-10 max-h-[85dvh] overflow-y-auto space-y-4 animate-fade-in text-left font-sans">
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-zinc-800">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 bg-red-500/15 text-red-400 rounded-lg shrink-0">
+              <BookOpen className="w-5 h-5" aria-hidden="true" />
             </div>
-            <div>
-              <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-white">
-                Master ACC Engineering & Troubleshooting Guide
-              </h3>
-              <p className="text-[10px] text-zinc-400">
+            <div className="min-w-0">
+              <h2 id="master-guide-title" className="text-sm font-bold uppercase tracking-wider text-zinc-100">
+                Master ACC Engineering &amp; Troubleshooting Guide
+              </h2>
+              <p className="text-xs text-zinc-400">
                 Official sim racing chassis dynamics manual
               </p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 text-zinc-400 hover:text-white rounded-md bg-zinc-800/60"
+            aria-label="Close troubleshooting guide"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-zinc-300 hover:text-white rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 

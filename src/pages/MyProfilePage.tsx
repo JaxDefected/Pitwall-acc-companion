@@ -290,16 +290,18 @@ export default function MyProfilePage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 to={`/drivers/${claimedDriver.id}`}
-                className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-mono font-bold transition-colors flex items-center gap-1"
+                className="px-3.5 py-2 min-h-[44px] md:min-h-[36px] bg-brand hover:bg-brand-hover text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1"
               >
-                View Public Profile <ChevronRight className="w-3.5 h-3.5" />
+                <span>View Public Profile</span>
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
               <button
+                type="button"
                 onClick={handleUnlink}
-                className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-850 text-zinc-400 hover:text-red-400 border border-zinc-800 rounded-lg text-xs font-mono transition-colors cursor-pointer"
+                className="px-3.5 py-2 min-h-[44px] md:min-h-[36px] bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-red-300 border border-zinc-700 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
               >
                 Unlink
               </button>
@@ -345,40 +347,42 @@ export default function MyProfilePage() {
                   type="button"
                   onClick={() => handleClaimSubmit(suggestedDriver.id)}
                   disabled={isClaiming}
-                  className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-all shadow cursor-pointer flex items-center gap-1.5 shrink-0"
+                  className="px-4 py-2 min-h-[44px] bg-brand hover:bg-brand-hover disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-all shadow cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
                 >
-                  <Check className="w-3.5 h-3.5" />
+                  <Check className="w-4 h-4" aria-hidden="true" />
                   <span>{isClaiming ? "Submitting..." : "This is Me (Submit Claim)"}</span>
                 </button>
               </div>
             )}
 
             {allDrivers.length === 0 ? (
-              <div className="p-4 bg-zinc-950/60 border border-zinc-800 rounded-xl text-zinc-400 text-[11px] leading-relaxed">
+              <div className="p-4 bg-zinc-950/60 border border-zinc-800 rounded-xl text-zinc-300 text-xs leading-relaxed">
                 No synced championship drivers are in the roster yet. Once race results are linked from Google Sheets, your LNR driver profile will appear here to claim.
               </div>
             ) : (
               <>
-                <p className="text-zinc-400 text-xs">
+                <p className="text-zinc-300 text-xs">
                   Search the championship roster to claim your competitor profile:
                 </p>
 
-                <div className="flex flex-col sm:flex-row gap-2">
+                <div className="flex flex-col sm:flex-row gap-2.5">
                   <div className="relative flex-1">
-                    <Search className="absolute left-3 top-2.5 w-4 h-4 text-zinc-500" />
+                    <Search className="absolute left-3 inset-y-0 my-auto w-4 h-4 text-zinc-400 pointer-events-none" aria-hidden="true" />
                     <input
-                      type="text"
+                      type="search"
+                      aria-label="Filter roster by gamertag"
                       placeholder="Filter roster by gamertag..."
                       value={claimSearch}
                       onChange={(e) => setClaimSearch(e.target.value)}
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-red-500"
+                      className="w-full bg-zinc-950 border border-zinc-700 rounded-lg pl-9 pr-3 py-2 min-h-[44px] text-base md:text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-brand"
                     />
                   </div>
 
                   <select
+                    aria-label="Select your driver profile"
                     value={selectedDriverId}
                     onChange={(e) => setSelectedDriverId(e.target.value)}
-                    className="bg-zinc-950 border border-zinc-800 text-xs font-mono text-white rounded-lg px-3 py-2 outline-none cursor-pointer"
+                    className="bg-zinc-950 border border-zinc-700 text-base md:text-xs text-white rounded-lg px-3 py-2 min-h-[44px] outline-none cursor-pointer focus:border-brand"
                   >
                     <option value="">Select your driver profile...</option>
                     {matchingDrivers.map((d) => (
@@ -392,7 +396,7 @@ export default function MyProfilePage() {
                     type="button"
                     onClick={() => handleClaimSubmit()}
                     disabled={!selectedDriverId || isClaiming}
-                    className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg font-bold transition-all shadow-md cursor-pointer shrink-0"
+                    className="px-4 py-2 min-h-[44px] bg-brand hover:bg-brand-hover disabled:opacity-50 text-white rounded-lg font-bold transition-all shadow-md cursor-pointer shrink-0 text-xs uppercase tracking-wider"
                   >
                     {isClaiming ? "Claiming..." : "Claim Profile"}
                   </button>
@@ -404,30 +408,32 @@ export default function MyProfilePage() {
       </div>
 
       {/* Profile Details Edit */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4 font-mono text-xs">
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6 space-y-4 text-xs">
         <h3 className="font-bold uppercase tracking-wider text-white pb-3 border-b border-zinc-800">
-          Driver Details & Vehicle Preferences
+          Driver Details &amp; Vehicle Preferences
         </h3>
 
         <div className="space-y-4">
           <div>
-            <label className="text-zinc-400 block mb-1">Sim Racing Gamertag / Username</label>
+            <label htmlFor="myprofile-username" className="text-zinc-300 font-semibold block mb-1.5">Sim Racing Gamertag / Username</label>
               <input
+                id="myprofile-username"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white font-mono text-xs focus:border-red-500 outline-none"
+                className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 min-h-[44px] text-white text-base md:text-xs placeholder-zinc-500 focus:border-brand outline-none"
                 placeholder="e.g. LNR_Driver"
               />
           </div>
 
           <div>
-            <label className="text-zinc-400 block mb-1">Driver Bio / Team Notes</label>
+            <label htmlFor="myprofile-bio" className="text-zinc-300 font-semibold block mb-1.5">Driver Bio / Team Notes</label>
             <textarea
+              id="myprofile-bio"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               rows={2}
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-white font-mono text-xs focus:border-red-500 outline-none resize-none"
+              className="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2.5 text-white text-base md:text-xs placeholder-zinc-500 focus:border-brand outline-none resize-none"
               placeholder="Tell other competitors about your racing background..."
             />
           </div>
@@ -435,10 +441,10 @@ export default function MyProfilePage() {
           {/* Pinned Series Cars */}
           <div className="pt-2">
             <div className="flex items-center justify-between mb-2">
-              <label className="text-zinc-400 block font-bold uppercase text-[10px]">
+              <span className="text-zinc-300 block font-bold uppercase text-[11px]">
                 Pinned Series Cars (Up to 3)
-              </label>
-              <span className="text-zinc-500 text-[10px]">
+              </span>
+              <span className="text-zinc-400 text-[11px] tabular-nums">
                 {pinnedCars.length} of 3 selected
               </span>
             </div>
@@ -446,7 +452,7 @@ export default function MyProfilePage() {
             <div className="space-y-3">
               {Object.entries(groups).map(([groupTitle, cars]) => (
                 <div key={groupTitle} className="space-y-1.5">
-                  <span className="text-[10px] text-zinc-500 uppercase font-bold block">
+                  <span className="text-[11px] text-zinc-400 uppercase font-bold block">
                     {groupTitle}
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -456,11 +462,12 @@ export default function MyProfilePage() {
                         <button
                           key={carKey}
                           type="button"
+                          aria-pressed={isPinned}
                           onClick={() => togglePinnedCar(carKey)}
-                          className={`p-2 rounded-lg border text-left text-[11px] truncate transition-colors cursor-pointer ${
+                          className={`p-2.5 min-h-[44px] rounded-lg border text-left text-xs truncate transition-colors cursor-pointer ${
                             isPinned
-                              ? "bg-red-600/20 border-red-500 text-white font-bold"
-                              : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200"
+                              ? "bg-red-500/20 border-red-500 text-white font-bold"
+                              : "bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white"
                           }`}
                         >
                           {carName}
@@ -475,9 +482,10 @@ export default function MyProfilePage() {
 
           <div className="pt-3 border-t border-zinc-800 flex justify-end">
             <button
+              type="button"
               onClick={handleSaveProfile}
               disabled={isSaving}
-              className="px-5 py-2.5 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer"
+              className="px-5 py-2.5 min-h-[44px] bg-brand hover:bg-brand-hover disabled:opacity-50 text-white rounded-lg font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer"
             >
               {isSaving ? "Saving..." : "Save Profile"}
             </button>
