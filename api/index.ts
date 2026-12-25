@@ -4,13 +4,14 @@ import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import { buildSystemInstruction } from "../src/services/chatService.js";
 import { syncLeagueCalendar } from "./sync-league.js";
-import { LNR_CALENDAR_GID, LNR_DEFAULT_SERIES_ID, LNR_DEFAULT_SHEET_ID } from "../src/services/sync/mapping.js";
+import { LNR_CALENDAR_GID, LNR_DEFAULT_SERIES_ID, LNR_DEFAULT_SHEET_ID, LNR_PACE_SHEET_ID } from "../src/services/sync/mapping.js";
 import {
   fetchLnrCalendarRows,
   buildLnrRounds,
   buildLnrHomeSnapshot,
   LNR_RAW_ACC_EVENTS,
 } from "../src/services/sync/lnrCalendar.js";
+import { fetchLivePaceAndResults } from "../src/services/sync/lnrPaceAndResults.js";
 
 dotenv.config();
 
@@ -901,22 +902,87 @@ Engineer, please analyze this data and give me your setup adjustments.
     }
   });
 
-  // Live LNR Google Sheets ACC Calendar Feed (read-only, ACC filtered)
+  // Live LNR Google Sheets ACC Calendar + Pace/Results Feed (read-only)
   app.get("/api/lnr-calendar", async (req, res) => {
     try {
       const sheetId = (req.query.sheetId as string) || process.env.SHEET_ID_LNR_ACC || LNR_DEFAULT_SHEET_ID;
+      const paceSheetId = (req.query.paceSheetId as string) || process.env.SHEET_ID_LNR_PACE || LNR_PACE_SHEET_ID;
       const seriesId = (req.query.seriesId as string) || LNR_DEFAULT_SERIES_ID;
       const rows = await fetchLnrCalendarRows(sheetId, LNR_CALENDAR_GID);
       const source = rows.length > 0 ? "google-sheets" : "fallback";
       const rounds = buildLnrRounds(rows.length > 0 ? rows : LNR_RAW_ACC_EVENTS, Date.now());
-      const snapshot = buildLnrHomeSnapshot({ rounds, seriesId });
+
+      const paceAndResults = await fetchLivePaceAndResults(rounds, paceSheetId).catch(() => null);
+      const activeStandings =
+        paceAndResults?.standingsBySeries?.[paceAndResults.defaultStandingsSeriesId]?.classes || {
+          pro: [],
+          proam: [],
+          am: [],
+        };
+
+      const snapshot = buildLnrHomeSnapshot({
+        rounds,
+        seriesId,
+        standingsTop: paceAndResults
+          ? {
+              pro: activeStandings.pro.slice(0, 5).map((d) => ({
+                pos: d.position,
+                name: d.name,
+                points: d.points,
+                wins: d.wins,
+                podiums: d.podiums,
+                car: d.car,
+              })),
+              proam: activeStandings.proam.slice(0, 5).map((d) => ({
+                pos: d.position,
+                name: d.name,
+                points: d.points,
+                wins: d.wins,
+                podiums: d.podiums,
+                car: d.car,
+              })),
+              am: activeStandings.am.slice(0, 5).map((d) => ({
+                pos: d.position,
+                name: d.name,
+                points: d.points,
+                wins: d.wins,
+                podiums: d.podiums,
+                car: d.car,
+              })),
+            }
+          : undefined,
+        recentResultsOverride: paceAndResults?.recentResults || null,
+      });
+
+      if (paceAndResults) {
+        snapshot.defaultStandingsSeriesId = paceAndResults.defaultStandingsSeriesId;
+        snapshot.availableSeries = paceAndResults.availableSeries;
+        snapshot.standingsBySeries = paceAndResults.standingsBySeries;
+      }
+
       res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
-      res.json({ source, rounds, snapshot });
+      res.json({ source, rounds, snapshot, league: paceAndResults });
     } catch (err: any) {
       console.error("LNR Calendar Fetch Error:", err);
       const rounds = buildLnrRounds(LNR_RAW_ACC_EVENTS, Date.now());
       const snapshot = buildLnrHomeSnapshot({ rounds });
       res.json({ source: "fallback", rounds, snapshot, error: err?.message });
+    }
+  });
+
+  // Live LNR Pace & Results Feed (read-only cache)
+  app.get("/api/lnr-league-data", async (req, res) => {
+    try {
+      const sheetId = (req.query.sheetId as string) || process.env.SHEET_ID_LNR_ACC || LNR_DEFAULT_SHEET_ID;
+      const paceSheetId = (req.query.paceSheetId as string) || process.env.SHEET_ID_LNR_PACE || LNR_PACE_SHEET_ID;
+      const rows = await fetchLnrCalendarRows(sheetId, LNR_CALENDAR_GID);
+      const rounds = buildLnrRounds(rows.length > 0 ? rows : LNR_RAW_ACC_EVENTS, Date.now());
+      const league = await fetchLivePaceAndResults(rounds, paceSheetId);
+      res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+      res.json({ source: "google-sheets", rounds, league });
+    } catch (err: any) {
+      console.error("LNR League Data Error:", err);
+      res.status(500).json({ error: err?.message || "Failed to fetch LNR league pace data" });
     }
   });
 
@@ -941,6 +1007,7 @@ Engineer, please analyze this data and give me your setup adjustments.
 
       const result = await syncLeagueCalendar({
         sheetId: (req.query.sheetId as string) || req.body?.sheetId,
+        paceSheetId: (req.query.paceSheetId as string) || req.body?.paceSheetId,
         seriesId: (req.query.seriesId as string) || req.body?.seriesId,
       });
 

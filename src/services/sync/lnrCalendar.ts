@@ -3,6 +3,7 @@ import {
   LNR_CALENDAR_GID,
   LNR_DEFAULT_SERIES_ID,
   LNR_DEFAULT_SHEET_ID,
+  parseSeriesEvent,
   resolveCarFromSeries,
   resolveTrackKey,
   sydneyToUtcIso,
@@ -23,6 +24,8 @@ export interface LnrCalendarRound {
   id: string;
   roundNumber: number;
   isSpecialEvent?: boolean;
+  seriesGroupId: string;
+  seriesGroupName: string;
   seriesName: string;
   trackKey: string;
   trackName: string;
@@ -103,6 +106,40 @@ export interface LnrHomeSnapshot {
       podiums: number;
       car: string;
     }>
+  >;
+  defaultStandingsSeriesId?: string;
+  availableSeries?: Array<{
+    id: string;
+    name: string;
+    roundsCount: number;
+    completedRoundsCount: number;
+  }>;
+  standingsBySeries?: Record<
+    string,
+    {
+      seriesGroupId: string;
+      seriesGroupName: string;
+      roundsCount: number;
+      completedRoundsCount: number;
+      latestRoundNumber: number | null;
+      classes: Record<
+        string,
+        Array<{
+          position: number;
+          driverId: string;
+          name: string;
+          class: string;
+          car: string;
+          points: number;
+          wins: number;
+          podiums: number;
+          poles: number;
+          fastestLaps: number;
+          races: number;
+          roundScores: Record<number, number>;
+        }>
+      >;
+    }
   >;
   updatedAt: string;
   contentHash?: string;
@@ -310,15 +347,17 @@ export function buildLnrRounds(rows: LnrCalendarRow[], nowMs: number = Date.now(
 
     const trackKey = resolveTrackKey(row.location);
     const { carKey, carName } = resolveCarFromSeries(row.series);
-    const rndMatch = row.series.match(/Round\s*(\d+)/i);
-    const roundNumber = rndMatch ? parseInt(rndMatch[1], 10) : idx + 1;
-    const isSpecialEvent = !rndMatch;
+    const parsedSeries = parseSeriesEvent(row.series);
+    const roundNumber = parsedSeries.roundNumber ?? idx + 1;
+    const isSpecialEvent = parsedSeries.isSpecialEvent;
     const roundId = `r${String(idx + 1).padStart(2, "0")}`;
 
     return {
       id: roundId,
       roundNumber,
       isSpecialEvent,
+      seriesGroupId: parsedSeries.seriesGroupId,
+      seriesGroupName: parsedSeries.seriesGroupName,
       seriesName: row.series || "LNR ACC Event",
       trackKey,
       trackName: row.location || ACC_TRACKS[trackKey] || trackKey,
@@ -342,7 +381,7 @@ export function getDefaultLnrRounds(nowMs: number = Date.now()): LnrCalendarRoun
   return buildLnrRounds(LNR_RAW_ACC_EVENTS, nowMs);
 }
 
-let cachedFeedPromise: Promise<{ source: string; rounds: LnrCalendarRound[]; snapshot: LnrHomeSnapshot }> | null = null;
+let cachedFeedPromise: Promise<{ source: string; rounds: LnrCalendarRound[]; snapshot: LnrHomeSnapshot; league?: any }> | null = null;
 let cachedFeedTimestamp = 0;
 const FEED_CACHE_TTL_MS = 60 * 1000;
 
@@ -353,7 +392,7 @@ const FEED_CACHE_TTL_MS = 60 * 1000;
 export async function fetchLiveLnrFeed(
   seriesId: string = LNR_DEFAULT_SERIES_ID,
   sheetId: string = LNR_DEFAULT_SHEET_ID
-): Promise<{ source: string; rounds: LnrCalendarRound[]; snapshot: LnrHomeSnapshot }> {
+): Promise<{ source: string; rounds: LnrCalendarRound[]; snapshot: LnrHomeSnapshot; league?: any }> {
   const now = Date.now();
   if (cachedFeedPromise && now - cachedFeedTimestamp < FEED_CACHE_TTL_MS) {
     return cachedFeedPromise;
@@ -373,6 +412,7 @@ export async function fetchLiveLnrFeed(
               source: data.source || "api",
               rounds: data.rounds as LnrCalendarRound[],
               snapshot: data.snapshot as LnrHomeSnapshot,
+              league: data.league || null,
             };
           }
         }
@@ -386,8 +426,54 @@ export async function fetchLiveLnrFeed(
       const rows = await fetchLnrCalendarRows(sheetId, LNR_CALENDAR_GID);
       if (rows.length > 0) {
         const rounds = buildLnrRounds(rows, Date.now());
-        const snapshot = buildLnrHomeSnapshot({ rounds, seriesId });
-        return { source: "google-sheets", rounds, snapshot };
+        let league: any = null;
+        try {
+          const { fetchLivePaceAndResults } = await import("./lnrPaceAndResults");
+          league = await fetchLivePaceAndResults(rounds);
+        } catch {
+          league = null;
+        }
+        const activeStandings =
+          league?.standingsBySeries?.[league.defaultStandingsSeriesId]?.classes || null;
+        const snapshot = buildLnrHomeSnapshot({
+          rounds,
+          seriesId,
+          standingsTop: activeStandings
+            ? {
+                pro: activeStandings.pro.slice(0, 5).map((d: any) => ({
+                  pos: d.position,
+                  name: d.name,
+                  points: d.points,
+                  wins: d.wins,
+                  podiums: d.podiums,
+                  car: d.car,
+                })),
+                proam: activeStandings.proam.slice(0, 5).map((d: any) => ({
+                  pos: d.position,
+                  name: d.name,
+                  points: d.points,
+                  wins: d.wins,
+                  podiums: d.podiums,
+                  car: d.car,
+                })),
+                am: activeStandings.am.slice(0, 5).map((d: any) => ({
+                  pos: d.position,
+                  name: d.name,
+                  points: d.points,
+                  wins: d.wins,
+                  podiums: d.podiums,
+                  car: d.car,
+                })),
+              }
+            : undefined,
+          recentResultsOverride: league?.recentResults || null,
+        });
+        if (league) {
+          snapshot.defaultStandingsSeriesId = league.defaultStandingsSeriesId;
+          snapshot.availableSeries = league.availableSeries;
+          snapshot.standingsBySeries = league.standingsBySeries;
+        }
+        return { source: "google-sheets", rounds, snapshot, league };
       }
     } catch {
       // Fall through to offline fallback
@@ -396,7 +482,7 @@ export async function fetchLiveLnrFeed(
     // 3. Built-in real LNR ACC events snapshot (dynamically status-computed)
     const rounds = getDefaultLnrRounds(Date.now());
     const snapshot = buildLnrHomeSnapshot({ rounds, seriesId });
-    return { source: "fallback", rounds, snapshot };
+    return { source: "fallback", rounds, snapshot, league: null };
   })();
 
   return cachedFeedPromise;

@@ -4,6 +4,63 @@ export const LNR_DEFAULT_SERIES_ID = "lnr-acc-s18";
 export const LNR_DEFAULT_SHEET_ID = "1s9m3yWd-zBLKf4An5rAJ7sxHy9ouU4y8OZjnN9pXoEs";
 export const LNR_CALENDAR_GID = "2119190192";
 
+export const LNR_PACE_SHEET_ID = "1esx09kdOzaaplCMI4ouIYSBsayS54UlDKUq265_ADm4";
+export const LNR_RACE_COMPARE_GID = "1436477991";
+
+export interface ParsedSeriesEvent {
+  seriesGroupId: string;
+  seriesGroupName: string;
+  roundNumber: number | null;
+  isSpecialEvent: boolean;
+}
+
+/**
+ * Extracts normalized championship series group + round number from LNR Calendar Col C names.
+ * E.g. "GT4 World Tour- Alpine - Round 1" -> { seriesGroupId: "gt4-world-tour", seriesGroupName: "GT4 World Tour", roundNumber: 1 }
+ * E.g. "Raging Bulls Cup - Round 2" -> { seriesGroupId: "raging-bulls-cup", seriesGroupName: "Raging Bulls Cup", roundNumber: 2 }
+ */
+export function parseSeriesEvent(rawSeriesName: string): ParsedSeriesEvent {
+  const clean = (rawSeriesName || "").trim();
+  const trailingRnd = clean.match(/^(.*?)\s*[-–]\s*Round\s*(\d+)\s*$/i);
+  const leadingRnd = clean.match(/^Round\s*(\d+)\s*[-–]?\s*(.+)$/i);
+
+  let roundNumber: number | null = null;
+  let baseName = clean;
+
+  if (trailingRnd) {
+    baseName = trailingRnd[1].trim();
+    roundNumber = parseInt(trailingRnd[2], 10);
+  } else if (leadingRnd) {
+    baseName = leadingRnd[2].trim();
+    roundNumber = parseInt(leadingRnd[1], 10);
+  } else {
+    const anyRnd = clean.match(/Round\s*(\d+)/i);
+    if (anyRnd) {
+      roundNumber = parseInt(anyRnd[1], 10);
+      baseName = clean.replace(/[-–]?\s*Round\s*\d+/i, "").trim();
+    }
+  }
+
+  // Group manufacturer-rotating GT4 World Tour rounds under one GT4 World Tour championship
+  if (/^gt4\s+world\s+tour\b/i.test(baseName)) {
+    baseName = "GT4 World Tour";
+  }
+
+  const isSpecialEvent = roundNumber === null;
+  const seriesGroupName = isSpecialEvent ? "Special Events" : baseName || clean;
+  const seriesGroupId = seriesGroupName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  return {
+    seriesGroupId: seriesGroupId || "lnr-acc",
+    seriesGroupName,
+    roundNumber,
+    isSpecialEvent,
+  };
+}
+
 /**
  * Google Sheets column header mapping for LNR ACC Calendar & League Data.
  * 
@@ -69,7 +126,12 @@ export function resolveCarFromSeries(seriesName: string): { carKey: string; carN
   if (lower.includes("ginetta")) return { carKey: "ginetta_g55_gt4", carName: "Ginetta G55 GT4" };
   if (lower.includes("aston") && lower.includes("gt4")) return { carKey: "amr_v8_vantage_gt4", carName: "Aston Martin Vantage GT4" };
   if (lower.includes("alpine")) return { carKey: "alpine_a110_gt4", carName: "Alpine A110 GT4" };
-  if (lower.includes("camaro")) return { carKey: "chevrolet_camaro_gt4r", carName: "Chevrolet Camaro GT4.R" };
+  if (lower.includes("camaro") || lower.includes("chevrolet")) return { carKey: "chevrolet_camaro_gt4r", carName: "Chevrolet Camaro GT4.R" };
+  if (lower.includes("gt4") && lower.includes("audi")) return { carKey: "audi_r8_lms_gt4", carName: "Audi R8 LMS GT4" };
+  if (lower.includes("gt4") && lower.includes("bmw")) return { carKey: "bmw_m4_gt4", carName: "BMW M4 GT4" };
+  if (lower.includes("gt4") && lower.includes("mercedes")) return { carKey: "mercedes_amg_gt4", carName: "Mercedes-AMG GT4" };
+  if (lower.includes("gt4") && lower.includes("mclaren")) return { carKey: "mclaren_570s_gt4", carName: "McLaren 570S GT4" };
+  if (lower.includes("gt4") && lower.includes("porsche")) return { carKey: "porsche_718_cayman_gt4_mr", carName: "Porsche 718 Cayman GT4" };
   if (lower.includes("mustang")) return { carKey: "ford_mustang_gt3", carName: "Ford Mustang GT3 (2024)" };
   if (lower.includes("bull") || lower.includes("lamborghini")) return { carKey: "lamborghini_huracan_gt3_evo2", carName: "Lamborghini Huracan GT3 Evo 2" };
   if (lower.includes("porsche") && lower.includes("cup")) return { carKey: "porsche_992_gt3_cup", carName: "Porsche 911 GT3 Cup (992)" };
@@ -87,19 +149,22 @@ export function resolveCarFromSeries(seriesName: string): { carKey: string; carN
  * Google Sheets column header mapping for Race Results.
  */
 export const RESULTS_SHEET_MAPPING = {
-  sheetName: "Results",
-  fallbackSheetNames: ["RaceResults", "Results", "Official Results", "RoundResults"],
+  sheetName: "Session_Results",
+  fallbackSheetNames: ["Session_Results", "RaceResults", "Results", "Official Results", "RoundResults"],
   columns: {
+    resultFile: ["ResultFile", "resultFile", "file"],
+    sessionType: ["SessionType", "sessionType", "Session"],
+    track: ["Track", "track", "Location"],
     round: ["round", "Round", "roundNumber", "Rnd", "R#"],
-    position: ["position", "pos", "Pos", "Finish", "P", "Rank"],
-    driver: ["driver", "Driver", "name", "Driver Name", "GamerTag", "Gamertag"],
+    position: ["Position", "position", "pos", "Pos", "Finish", "P", "Rank"],
+    driver: ["LeagueDriver", "Driver", "driver", "name", "Driver Name", "GamerTag", "Gamertag"],
     driverId: ["driverId", "driver_id", "id", "Driver ID"],
     class: ["class", "Class", "category", "Category", "Division"],
-    car: ["car", "Car", "vehicle", "Vehicle"],
+    car: ["CarModel", "car", "Car", "vehicle", "Vehicle"],
     points: ["points", "pts", "Points", "Score"],
-    laps: ["laps", "Laps", "lapsCompleted", "Completed Laps"],
-    totalTime: ["totalTime", "Time", "time", "Duration", "Gap", "Interval"],
-    fastestLap: ["fastestLap", "Best Lap", "bestLap", "FL", "Fastest Lap"],
+    laps: ["LapCount", "laps", "Laps", "lapsCompleted", "Completed Laps"],
+    totalTime: ["TotalTimeMs", "GapMs", "totalTime", "Time", "time", "Duration", "Gap", "Interval"],
+    fastestLap: ["BestLapMs", "fastestLap", "Best Lap", "bestLap", "FL", "Fastest Lap"],
     qualifyingPos: ["qualifyingPos", "Quali", "Grid", "Quali Pos", "Q"],
     penalties: ["penalties", "Penalties", "penalty", "Penalty", "Incident Pts"],
     status: ["status", "Status", "DNF", "DNS", "DQ"]
@@ -132,16 +197,22 @@ export const STANDINGS_SHEET_MAPPING = {
  */
 export const PACE_METRICS_MAPPING = {
   sheetName: "PaceMetrics",
-  fallbackSheetNames: ["EventPace", "Pace", "Pace_Metrics", "PaceMetrics"],
+  fallbackSheetNames: ["Pace_Dashboard", "EventPace", "Pace", "Pace_Metrics", "PaceMetrics"],
   columns: {
-    driver: ["driver", "Driver", "name", "Driver Name", "GamerTag"],
+    driver: ["Driver", "driver", "name", "Driver Name", "GamerTag"],
     driverId: ["driverId", "driver_id", "id"],
     class: ["class", "Class", "category"],
     car: ["car", "Car", "vehicle"],
-    pacePercentage: ["pacePercentage", "Pace %", "Pace", "Overall Pace", "Race Pace"],
-    consistency: ["consistency", "Consistency", "Consistency %", "Score"],
+    pacePercentage: ["PaceIndex", "pacePercentage", "Pace %", "Pace", "Overall Pace", "Race Pace"],
+    paceRank: ["PaceRank", "Rank"],
+    paceConfidence: ["PaceConfidence", "Confidence"],
+    paceForm: ["PaceForm", "Form"],
+    consistency: ["ConsistencyMs", "consistency", "Consistency", "Consistency %", "Score"],
+    cleanLapRate: ["CleanLapRate", "Clean %"],
+    raceEventsCount: ["RaceEventsCount"],
+    qualiEventsCount: ["QualifyingEventsCount"],
     avgDeltaToPB: ["avgDeltaToPB", "Delta to PB", "PB Delta", "Gap to PB"],
-    glickoRating: ["glickoRating", "Glicko", "Rating", "Glicko2", "Glicko Rating"]
+    glickoRating: ["glickoRating", "Glicko", "Rating", "Glicko2", "Glicko Rating", "RatingPaceGap"]
   }
 };
 
@@ -152,15 +223,17 @@ export const TRACK_CAR_STATS_MAPPING = {
   sheetName: "Driver_TrackCarStats",
   fallbackSheetNames: ["TrackCarStats", "Track_Car_Stats", "DriverStats", "Driver_Sessions"],
   columns: {
-    driver: ["driver", "Driver", "name", "Driver Name", "GamerTag"],
+    driver: ["Driver", "driver", "name", "Driver Name", "GamerTag"],
     driverId: ["driverId", "driver_id", "id"],
-    track: ["track", "Track", "circuit", "Circuit"],
-    car: ["car", "Car", "vehicle"],
-    races: ["races", "Races", "Starts", "Events"],
+    track: ["Track", "track", "circuit", "Circuit"],
+    car: ["CarModel", "car", "Car", "vehicle"],
+    sessionType: ["SessionType", "sessionType"],
+    races: ["SessionCount", "races", "Races", "Starts", "Events"],
     wins: ["wins", "Wins", "W"],
     podiums: ["podiums", "Podiums", "Pod"],
-    bestLap: ["bestLap", "Best Lap", "Fastest Lap", "PB"],
-    pacePercentage: ["pacePercentage", "Pace %", "Pace"],
+    bestLap: ["BestLapMs", "bestLap", "Best Lap", "Fastest Lap", "PB"],
+    pacePercentage: ["MedianSessionPacePercent", "pacePercentage", "Pace %", "Pace"],
+    consistencyMs: ["ConsistencyMs", "consistency"],
     tier: ["tier", "Tier", "Rating"]
   }
 };
@@ -170,14 +243,17 @@ export const TRACK_CAR_STATS_MAPPING = {
  */
 export const PUBLIC_LEADERBOARD_MAPPING = {
   sheetName: "Public_Leaderboard",
-  fallbackSheetNames: ["Leaderboard", "PublicLeaderboard", "Overview"],
+  fallbackSheetNames: ["Pace_Dashboard", "Leaderboard", "PublicLeaderboard", "Overview"],
   columns: {
-    rank: ["rank", "Rank", "pos", "Pos", "P"],
-    driver: ["driver", "Driver", "name", "Driver Name", "GamerTag"],
+    rank: ["PaceRank", "rank", "Rank", "pos", "Pos", "P"],
+    driver: ["Driver", "driver", "name", "Driver Name", "GamerTag"],
     driverId: ["driverId", "driver_id", "id"],
     class: ["class", "Class", "category"],
     car: ["car", "Car", "vehicle"],
-    paceRating: ["paceRating", "Pace Rating", "Pace"],
+    paceRating: ["PaceIndex", "paceRating", "Pace Rating", "Pace"],
+    paceConfidence: ["PaceConfidence"],
+    paceForm: ["PaceForm"],
+    raceEventsCount: ["RaceEventsCount"],
     consistency: ["consistency", "Consistency"],
     points: ["points", "Points", "pts"]
   }

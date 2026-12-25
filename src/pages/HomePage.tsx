@@ -94,8 +94,33 @@ export default function HomePage() {
   }, [nextRound?.startAt]);
 
   const [standingsTab, setStandingsTab] = useState<"pro" | "proam" | "am">("pro");
+  const [selectedSeriesGroup, setSelectedSeriesGroup] = useState<string>("");
 
-  const standingsList = snapshot.standingsTop?.[standingsTab] || [];
+  const seriesOptions = snapshot.availableSeries || [];
+  const activeSeriesGroupId =
+    selectedSeriesGroup ||
+    snapshot.defaultStandingsSeriesId ||
+    seriesOptions[0]?.id ||
+    "";
+
+  const selectedSeriesBundle = activeSeriesGroupId
+    ? snapshot.standingsBySeries?.[activeSeriesGroupId]
+    : undefined;
+
+  const standingsList = selectedSeriesBundle
+    ? (selectedSeriesBundle.classes?.[standingsTab] || []).slice(0, 5).map((d) => ({
+        pos: d.position,
+        driverId: d.driverId,
+        name: d.name,
+        points: d.points,
+        wins: d.wins,
+        podiums: d.podiums,
+        car: d.car,
+      }))
+    : (snapshot.standingsTop?.[standingsTab] || []).map((d) => ({
+        ...d,
+        driverId: d.name.toLowerCase().replace(/[^a-z0-9_-]/g, "-"),
+      }));
   const practiceTime = formatSessionTime(nextRound?.sessions?.practiceAt);
   const qualyTime = formatSessionTime(nextRound?.sessions?.qualifyingAt);
   const raceTime = formatSessionTime(nextRound?.sessions?.raceAt);
@@ -389,20 +414,36 @@ export default function HomePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Standings Snapshot (Col 7) */}
         <div className="lg:col-span-7 bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-          <div className="flex items-center justify-between pb-2.5 border-b border-zinc-800">
-            <div className="flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-amber-400" aria-hidden="true" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-                Championship Standings Snapshot
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-800">
+            <div className="flex items-center gap-2 min-w-0">
+              <Trophy className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-white truncate">
+                {selectedSeriesBundle ? `${selectedSeriesBundle.seriesGroupName} Standings` : "Championship Standings Snapshot"}
               </h3>
             </div>
-            <Link
-              to="/series"
-              className="text-xs text-red-400 hover:text-red-300 font-semibold flex items-center gap-1 min-h-[44px] sm:min-h-0"
-            >
-              <span>Full Standings</span>
-              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </Link>
+            <div className="flex items-center gap-2.5 shrink-0">
+              {seriesOptions.length > 0 && (
+                <select
+                  aria-label="Select championship series"
+                  value={activeSeriesGroupId}
+                  onChange={(e) => setSelectedSeriesGroup(e.target.value)}
+                  className="bg-zinc-950 border border-zinc-700 text-base md:text-[11px] font-semibold text-zinc-100 rounded-lg px-2.5 py-1.5 min-h-[44px] md:min-h-[32px] focus:outline-none focus:border-brand cursor-pointer"
+                >
+                  {seriesOptions.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <Link
+                to="/series"
+                className="text-xs text-red-400 hover:text-red-300 font-semibold flex items-center gap-1 min-h-[44px] sm:min-h-0"
+              >
+                <span>Full Standings</span>
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
           {/* Class Tabs */}
@@ -429,13 +470,14 @@ export default function HomePage() {
           {standingsList.length > 0 ? (
             <div className="space-y-1.5">
               {standingsList.map((row) => (
-                <div
-                  key={row.pos}
+                <Link
+                  key={`${row.pos}-${row.name}`}
+                  to={`/drivers/${row.driverId}`}
                   className="flex items-center justify-between p-3 bg-zinc-950/60 border border-zinc-800 rounded-xl text-xs hover:bg-zinc-800/60 transition-colors"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className={`w-6 text-center font-extrabold tabular-nums ${
+                      className={`w-6 text-center font-extrabold tabular-nums shrink-0 ${
                         row.pos === 1
                           ? "text-amber-400"
                           : row.pos === 2
@@ -447,13 +489,13 @@ export default function HomePage() {
                     >
                       {row.pos}
                     </span>
-                    <div>
-                      <span className="font-bold text-white block">@{row.name}</span>
-                      <span className="text-[11px] text-zinc-400">{row.car}</span>
+                    <div className="min-w-0">
+                      <span className="font-bold text-white block truncate">@{row.name}</span>
+                      <span className="text-[11px] text-zinc-400 truncate block">{row.car}</span>
                     </div>
                   </div>
 
-                  <div className="text-right tabular-nums">
+                  <div className="text-right tabular-nums shrink-0 ml-2">
                     <span className="font-bold text-white text-sm block">
                       {row.points} pts
                     </span>
@@ -461,7 +503,7 @@ export default function HomePage() {
                       {row.wins}W · {row.podiums}P
                     </span>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           ) : (

@@ -22,7 +22,7 @@ export default function StatsPage() {
 
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("all");
-  const [sortField, setSortField] = useState<SortField>("points");
+  const [sortField, setSortField] = useState<SortField>("pace");
   const [sortAsc, setSortAsc] = useState(false);
 
   const handleSort = (field: SortField) => {
@@ -48,8 +48,9 @@ export default function StatsPage() {
         } else if (sortField === "name") {
           diff = a.name.localeCompare(b.name);
         } else if (sortField === "pace") {
-          diff = a.overallPace.percentage - b.overallPace.percentage; // Lower percentage is faster
-          return sortAsc ? -diff : diff;
+          // PaceIndex: higher percentage = faster
+          diff = a.overallPace.percentage - b.overallPace.percentage;
+          return sortAsc ? diff : -diff;
         } else if (sortField === "consistency") {
           diff = a.overallPace.consistency - b.overallPace.consistency;
         } else if (sortField === "wins") {

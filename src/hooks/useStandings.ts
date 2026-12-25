@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db, isCloudEnabled } from "../firebase";
 import { LNR_DEFAULT_SERIES_ID } from "../services/sync/mapping";
+import { fetchLiveLnrFeed } from "../services/sync/lnrCalendar";
+import type { SeriesStandingsBundle } from "../services/sync/lnrPaceAndResults";
 
 export interface DriverStanding {
   position: number;
@@ -20,6 +22,14 @@ export interface DriverStanding {
 export interface SeasonStandings {
   seriesId: string;
   seasonLabel: string;
+  defaultSeriesId?: string;
+  availableSeries?: Array<{
+    id: string;
+    name: string;
+    roundsCount: number;
+    completedRoundsCount: number;
+  }>;
+  standingsBySeries?: Record<string, SeriesStandingsBundle>;
   classes: {
     pro: DriverStanding[];
     proam: DriverStanding[];
@@ -50,37 +60,40 @@ export function useStandings(seriesId: string = LNR_DEFAULT_SERIES_ID) {
     let cancelled = false;
 
     async function loadStandings() {
-      if (!isCloudEnabled || !db) {
-        setStandings({ ...EMPTY_STANDINGS, seriesId });
-        return;
-      }
       setLoading(true);
       try {
-        const standingsDoc = await getDoc(doc(db, "series", seriesId, "standings", "all"));
-        if (!cancelled && standingsDoc.exists()) {
-          const data = standingsDoc.data() as SeasonStandings;
-          const firstPro = data.classes?.pro?.[0]?.name;
-          if (firstPro !== "ApexHunter" && data.seasonLabel !== "Season 18") {
-            setStandings(data);
-            return;
-          }
+        // 1. Live sheet/API league feed provides real per-series standings & classes
+        const feed = await fetchLiveLnrFeed(seriesId).catch(() => null);
+        const league = feed?.league;
+        if (!cancelled && league?.standingsBySeries) {
+          const defId = league.defaultStandingsSeriesId || "raging-bulls-cup";
+          const activeClasses = league.standingsBySeries[defId]?.classes || {
+            pro: [],
+            proam: [],
+            am: [],
+          };
+          setStandings({
+            seriesId,
+            seasonLabel: "LNR ACC Championship",
+            defaultSeriesId: defId,
+            availableSeries: league.availableSeries,
+            standingsBySeries: league.standingsBySeries,
+            classes: activeClasses,
+            updatedAt: league.updatedAt,
+          });
+          return;
         }
 
-        const proDoc = await getDoc(doc(db, "series", seriesId, "standings", "pro"));
-        const proamDoc = await getDoc(doc(db, "series", seriesId, "standings", "proam"));
-        const amDoc = await getDoc(doc(db, "series", seriesId, "standings", "am"));
-
-        if (!cancelled && (proDoc.exists() || proamDoc.exists() || amDoc.exists())) {
-          const pro = (proDoc.data()?.drivers as DriverStanding[]) || [];
-          const proam = (proamDoc.data()?.drivers as DriverStanding[]) || [];
-          const am = (amDoc.data()?.drivers as DriverStanding[]) || [];
-
-          if (pro[0]?.name !== "ApexHunter") {
-            setStandings({
-              seriesId,
-              seasonLabel: "LNR ACC Championship",
-              classes: { pro, proam, am },
-            });
+        // 2. Fallback to Firestore synced standings docs
+        if (isCloudEnabled && db) {
+          const standingsDoc = await getDoc(doc(db, "series", seriesId, "standings", "all"));
+          if (!cancelled && standingsDoc.exists()) {
+            const data = standingsDoc.data() as SeasonStandings;
+            const firstPro = data.classes?.pro?.[0]?.name;
+            if (firstPro !== "ApexHunter" && data.seasonLabel !== "Season 18") {
+              setStandings(data);
+              return;
+            }
           }
         }
       } catch (err: any) {

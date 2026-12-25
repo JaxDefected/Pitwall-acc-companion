@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { doc, getDoc, collection, getDocs } from "firebase/firestore";
 import { db, isCloudEnabled } from "../firebase";
+import { fetchLiveLnrFeed } from "../services/sync/lnrCalendar";
+import { LNR_DEFAULT_SERIES_ID } from "../services/sync/mapping";
+import { getTierFromPaceIndex } from "../services/sync/lnrPaceAndResults";
 
 export type PaceTier = "Alien" | "Competitive" | "Good" | "Midpack" | "Developing";
 
@@ -53,6 +56,11 @@ export interface DriverProfileStats {
   avatarUrl?: string;
   linkedUserId?: string;
   rating?: string | number;
+  paceConfidence?: string;
+  paceForm?: number;
+  cleanLapRate?: number;
+  consistencyMs?: number;
+  paceRank?: number;
   seasonRecord: {
     races: number;
     wins: number;
@@ -77,6 +85,10 @@ export interface DriverProfileStats {
 }
 
 export function getTierFromPercentage(pct: number): PaceTier {
+  // Handle both PaceIndex (<=100, higher is faster) and LFM % (>=100, lower is faster)
+  if (pct <= 100.2) {
+    return getTierFromPaceIndex(pct);
+  }
   if (pct <= 101.5) return "Alien";
   if (pct <= 103.0) return "Competitive";
   if (pct <= 104.5) return "Good";
@@ -107,31 +119,41 @@ export function useDriverProfile(driverId?: string) {
     let cancelled = false;
 
     async function loadDrivers() {
-      if (!isCloudEnabled || !db) {
-        setProfile(null);
-        setAllDrivers([]);
-        return;
-      }
-
       setLoading(true);
       try {
-        if (normalizedId) {
-          const snap = await getDoc(doc(db, "driverStats", normalizedId));
-          if (!cancelled) {
-            if (snap.exists() && !KNOWN_PLACEHOLDER_IDS.has(normalizedId)) {
-              setProfile(snap.data() as DriverProfileStats);
-            } else {
-              setProfile(null);
-            }
+        // 1. Live Google Sheets / API PaceMetrics + Session_Results feed
+        const feed = await fetchLiveLnrFeed(LNR_DEFAULT_SERIES_ID).catch(() => null);
+        const liveDrivers = (feed?.league?.drivers as DriverProfileStats[] | undefined) || [];
+
+        if (!cancelled && liveDrivers.length > 0) {
+          setAllDrivers(liveDrivers);
+          if (normalizedId) {
+            const matched = liveDrivers.find((d) => d.id.toLowerCase() === normalizedId) || null;
+            setProfile(matched);
           }
+          return;
         }
 
-        const listSnap = await getDocs(collection(db, "driverStats"));
-        if (!cancelled) {
-          const realDrivers = listSnap.docs
-            .map((d) => d.data() as DriverProfileStats)
-            .filter((d) => d?.id && !KNOWN_PLACEHOLDER_IDS.has(d.id.toLowerCase()));
-          setAllDrivers(realDrivers);
+        // 2. Fallback to Firestore synced driverStats
+        if (isCloudEnabled && db) {
+          if (normalizedId) {
+            const snap = await getDoc(doc(db, "driverStats", normalizedId));
+            if (!cancelled) {
+              if (snap.exists() && !KNOWN_PLACEHOLDER_IDS.has(normalizedId)) {
+                setProfile(snap.data() as DriverProfileStats);
+              } else {
+                setProfile(null);
+              }
+            }
+          }
+
+          const listSnap = await getDocs(collection(db, "driverStats"));
+          if (!cancelled) {
+            const realDrivers = listSnap.docs
+              .map((d) => d.data() as DriverProfileStats)
+              .filter((d) => d?.id && !KNOWN_PLACEHOLDER_IDS.has(d.id.toLowerCase()));
+            setAllDrivers(realDrivers);
+          }
         }
       } catch (err: any) {
         if (!cancelled) setError(err?.message || "Failed to load driver data");

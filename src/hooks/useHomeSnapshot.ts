@@ -70,6 +70,11 @@ export function useHomeSnapshot(seriesId: string = LNR_DEFAULT_SERIES_ID) {
                 mergedSnapshot = {
                   ...mergedSnapshot,
                   standingsTop: cloudData.standingsTop,
+                  ...(cloudData.standingsBySeries ? { standingsBySeries: cloudData.standingsBySeries } : {}),
+                  ...(cloudData.availableSeries ? { availableSeries: cloudData.availableSeries } : {}),
+                  ...(cloudData.defaultStandingsSeriesId
+                    ? { defaultStandingsSeriesId: cloudData.defaultStandingsSeriesId }
+                    : {}),
                 };
               }
               if (
